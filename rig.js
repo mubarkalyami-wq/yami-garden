@@ -65,9 +65,10 @@ function makeRigs(gl,texUnits){
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAX_LEVEL,3],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   upload(texUnits[1],PEOPLE.paintCloth());
   const prog=program(gl,VS_FIG,FS_FIG),rigs={};let tris=0;
-  for(const[id,fn]of Object.entries(PEOPLE.list)){const d=fn(),g=d.g,vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  const sleeves=(g,sk)=>{for(let i=0;i<g.p.length/3;i++){const b=Math.floor(g.m[i*4]);if(b>1&&b<6&&g.t[i*3+2]===0&&Math.hypot(g.c[i*3]-sk[0],g.c[i*3+1]-sk[1],g.c[i*3+2]-sk[2])>.05)g.t[i*3+2]=-1}};
+  for(const[id,fn]of Object.entries(PEOPLE.list)){const d=fn(),g=d.g;sleeves(g,d.head.skin);const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     [[g.p,3],[g.n,3],[g.c,3],[g.m,4],[g.t,3]].forEach(([a,n],i)=>{buffer(gl,new Float32Array(a));gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)});gl.bindVertexArray(null);tris+=g.p.length/9;
-    Fig.q=.55;const g2=fn().g,vao2=gl.createVertexArray();Fig.q=1;gl.bindVertexArray(vao2);[[g2.p,3],[g2.n,3],[g2.c,3],[g2.m,4],[g2.t,3]].forEach(([a,n],i)=>{buffer(gl,new Float32Array(a));gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)});gl.bindVertexArray(null);
+    Fig.q=.55;const g2=fn().g;sleeves(g2,d.head.skin);const vao2=gl.createVertexArray();Fig.q=1;gl.bindVertexArray(vao2);[[g2.p,3],[g2.n,3],[g2.c,3],[g2.m,4],[g2.t,3]].forEach(([a,n],i)=>{buffer(gl,new Float32Array(a));gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)});gl.bindVertexArray(null);
     rigs[id]={vao,vao2,count2:g2.p.length/3,count:g.p.length/3,rig:d.rig,head:d.head,props:d.props.map(p=>({...p})),hold:d.hold,kid:!!d.rig.kid,J:J0(),B:new Float32Array(BONES*16),phase:0}}
   /* pose the joints: f has x,y,z,rot,pose,phase,rig... */
   function pose(f,t,dt){
@@ -99,5 +100,5 @@ function makeRigs(gl,texUnits){
   function item(build,n=1){const g=new Fig();for(let i=0;i<n;i++){g.bone=i;build(g,i)}const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     [[g.p,3],[g.n,3],[g.c,3],[g.m,4],[g.t,3]].forEach(([a,k],i)=>{buffer(gl,new Float32Array(a));gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,k,gl.FLOAT,false,0,0)});gl.bindVertexArray(null);
     const o={vao,count:g.p.length/3,B:new Float32Array(BONES*16),on:false,floor:0,put(i,...m){o.B.set(m.length?mm(...m):SC(0),i*16);o.on=true},hide(i){if(i===undefined){o.B.fill(0);o.on=false}else o.B.set(SC(0),i*16)}};return o}
-  function draw(list,mode,U){for(const f of list){gl.uniformMatrix4fv(U.uB,false,f.B);gl.uniform1f(U.uExpr,f.face||0);gl.uniform1f(U.uFloor,f.floor||0);const lite=f.vao2&&(mode===2||f.far>6.5);gl.bindVertexArray(lite?f.vao2:f.vao);gl.drawArrays(gl.TRIANGLES,0,lite?f.count2:f.count)}}
+  const NODYE=[0,0,0,0];function draw(list,mode,U){for(const f of list){gl.uniform4fv(U.uDye,f.dye||NODYE);if(f.dye){gl.uniform3fv(U.uSkin,f.head.skin);gl.uniform1f(U.uDyeLow,f.dyeLow?1:0)}gl.uniformMatrix4fv(U.uB,false,f.B);gl.uniform1f(U.uExpr,f.face||0);gl.uniform1f(U.uFloor,f.floor||0);const lite=f.vao2&&(mode===2||f.far>6.5);gl.bindVertexArray(lite?f.vao2:f.vao);gl.drawArrays(gl.TRIANGLES,0,lite?f.count2:f.count)}}
   return{rigs,prog,pose,draw,item,tris}}

@@ -57,13 +57,14 @@ button:disabled{opacity:.6;cursor:wait}
 @media (pointer:fine){#stick{display:none}}
 </style>
 <div id="hud" hidden>
-  <div id="zonebox"><div id="zone">Daisy Gate</div><div id="counts"><button id="count">✿ 0 / 20</button><button id="mcount">⭐ 0 / 9</button><button id="bookb" hidden></button></div><button id="quest" hidden><span id="qi"></span><span id="qt"></span><b id="qn"></b></button></div>
+  <div id="zonebox"><div id="zone">Daisy Gate</div><div id="counts"><button id="count">✿ 0 / 20</button><button id="mcount">⭐ 0 / 9</button><button id="bookb" hidden></button><button id="gift" hidden aria-label="Today’s surprise">🎁</button></div><button id="quest" hidden><span id="qi"></span><span id="qt"></span><b id="qn"></b></button></div>
   <button id="mini" aria-label="Open the map"><canvas width="184" height="184"></canvas></button>
   <div id="tray" hidden><div id="seeds"></div></div>
   <div id="stick"><div id="knob"></div></div>
   <button id="leave">Back to the garden</button>
   <div id="alt" hidden><button id="up" aria-label="Fly higher">▲</button><button id="down" aria-label="Fly lower">▼</button></div>
   <div id="tools">
+    <button id="moreb"><span>✨</span>More</button>
     <button id="pals"><span>💬</span>Friends</button>
     <button id="cam"><span>📷</span>Camera</button>
     <button id="plant"><span>🌱</span>Plant</button>
@@ -83,7 +84,7 @@ button:disabled{opacity:.6;cursor:wait}
 </style>
 <div id="start">
   <h1>Yami Garden</h1>
-  <p>A whole garden to wander with your friends. Chat, plant things, take photos, finish nine little missions. The rest you can find yourself.</p>
+  <p>A whole garden to wander with your friends. Chat, plant things, take photos, finish nine little missions, build with bricks, stop for tea. The rest you can find yourself.</p>
   <button id="enter" disabled>Growing the garden…</button>
   <small id="note">Walk with your left thumb, drag to look, tap a flower to learn its name. Sound on!</small>
 </div>
@@ -181,7 +182,7 @@ input{flex:1;min-width:0;font:400 16px var(--body);color:var(--ink);background:#
   <div id="say"><input id="msg" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Say something…" aria-label="Message"><button type="button" id="send">Send</button></div>
 </div>
 <div id="fsheet" class="sheet" hidden><h2>Friends</h2><div id="flist"></div><div class="row"><button id="together"></button><button id="dance">💃 Dance party</button><button id="group">📸 Group photo</button><button id="closef">Back</button></div><div id="dances" class="row" hidden></div></div>
-<div id="polaroid" hidden><figure><img id="pimg" alt="Group photo in the garden"><figcaption id="pcap"></figcaption><div id="psub"></div></figure><p id="phint">Press and hold the photo to keep it.</p><div style="display:flex;gap:10px"><button id="psave">Save photo</button><button id="pclose">Back to the garden</button></div></div>
+<div id="polaroid" hidden><figure><img id="pimg" alt="Group photo in the garden"><figcaption id="pcap"></figcaption><div id="psub"></div></figure><p id="phint">Press and hold the photo to keep it.</p><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px"><button id="psave">Save photo</button><button id="ppost">💌 Postcard</button><button id="pclose">Back to the garden</button></div></div>
 <style>
 #counts{flex-wrap:wrap;max-width:calc(100vw - 118px)}
 #zone:empty{display:none}
@@ -286,6 +287,49 @@ input{flex:1;min-width:0;font:400 16px var(--body);color:var(--ink);background:#
 <div id="album" class="sheet" hidden><h2>Photo album</h2><p id="aempty">Nothing here yet. Tap 📷 and take your first photo!</p><div id="agrid"></div><button id="closea">Back to the garden</button></div>
 <div id="mdone" hidden><div><div id="dicon"></div><h2 id="dtitle"></h2><p id="dtext"></p><p id="dgift"></p><p id="dnext"></p><button id="dok">Yay!</button></div></div>
 <div id="count10" hidden></div>
+<style>
+/* the new corners: trays sit at the bottom and leave the view above them clear */
+.trayb{position:fixed;left:8px;right:8px;bottom:0;max-width:520px;margin:0 auto;background:var(--paper);border:2px solid var(--edge);border-bottom:0;border-radius:22px 22px 0 0;padding:9px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px rgba(30,50,30,.28);z-index:62;display:flex;flex-direction:column;gap:8px}
+.trayb>p{font-size:13px;text-align:center}
+.strip{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;padding:2px}
+.strip button{flex:none;min-height:44px;padding:5px 12px;font-size:13px;box-shadow:none;white-space:nowrap}
+.strip button.on,.trayb .row button.on,.sheet .row button.on{background:#ffe38a}
+.trayb .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.trayb .row button{padding:5px 11px;font-size:13px;box-shadow:none}
+.trayb .go{background:var(--leaf);border-color:#2f6238;color:#fff}
+.strip button.sw{width:44px;height:44px;padding:0;border-color:rgba(60,60,50,.45)}
+.strip button.sw.on{outline:3px solid var(--rose);outline-offset:-1px;border-color:#fff}
+.strip button.none{background:#fffdf6;font-size:15px}
+#bmore{border-top:1px dashed #b7b49a;padding-top:8px;display:grid;gap:7px}#bmore b{font-size:13px}
+#mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.tile{border-radius:18px;padding:10px 8px;display:grid;justify-items:center;gap:1px;line-height:1.25;box-shadow:none;background:#fffdf4}
+.tile .ti{font-size:29px;line-height:1.2}.tile small{font-weight:400;font-size:12px;color:#5c6b52}
+#card{position:fixed;inset:0;z-index:206;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(30,45,30,.45)}
+#card>div{background:var(--paper);border:3px solid #e2b93f;border-radius:26px;padding:20px;text-align:center;width:min(100%,350px);max-height:86vh;overflow:auto;box-shadow:0 16px 50px rgba(20,30,10,.4);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+#ci{font-size:54px;line-height:1.1}#ct{font:700 23px var(--display);color:var(--rose);margin:4px 0 6px;overflow-wrap:anywhere}#cp{font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}#cs{font-size:13px;color:#5c6b52;margin:9px 0 13px}#cb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#cb button:first-child{background:var(--leaf);border-color:#2f6238;color:#fff}
+#garrow{position:fixed;left:0;top:0;pointer-events:none;background:#fff0b8;border:2px solid #c8922a;border-radius:999px;padding:3px 11px;font:600 14px var(--body);white-space:nowrap;z-index:5}
+#days h3{font:600 14px var(--body);margin:14px 0 6px}#days .sm{font-size:13px;color:#5c6b52}
+.xrow{display:flex;align-items:center;gap:6px;border:1.5px solid #cfcaa8;border-radius:16px;padding:7px 9px;margin-bottom:7px;background:#fffdf4;flex-wrap:wrap}.xrow>div{flex:1;min-width:110px;line-height:1.3}.xrow b{display:block;overflow-wrap:anywhere}.xrow span{font-size:13px}.xrow button{padding:4px 11px;font-size:13px;box-shadow:none}
+.form{display:grid;gap:8px}.form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select,textarea{font:400 16px var(--body);color:var(--ink);background:#fff;border:2px solid var(--edge);border-radius:16px;padding:8px 12px;min-height:44px;width:100%;-webkit-user-select:text;user-select:text}textarea{resize:none;display:block}
+#post{position:fixed;inset:0;z-index:207;background:#e9e2cb;overflow:auto;touch-action:pan-y;padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+#post>div{max-width:440px;margin:0 auto;display:grid;gap:9px}#pcv{width:100%;max-height:50vh;object-fit:contain;display:block;filter:drop-shadow(0 8px 18px rgba(50,35,20,.35))}
+#post label{font-size:13px;display:grid;gap:3px}#post .row{display:flex;gap:8px;justify-content:center}#psend{background:var(--leaf);border-color:#2f6238;color:#fff;font-size:16px}
+#build .row{gap:5px}#build>.row button{padding:5px 9px}
+@media(max-height:640px){#tools{gap:4px}#tools button{height:41px;font-size:11px}#tools button span{font-size:15px}}
+</style>
+<div id="garrow" hidden></div>
+<div id="build" class="trayb" hidden><p id="bn" role="status"></p><div class="strip" id="bcols"></div><div class="strip" id="bshapes"></div><div class="row"><button id="bturn">Turn</button><button id="brub">Take off</button><button id="bundo">Undo</button><button id="bphoto" aria-label="Photo">📷</button><button id="bopt">Ideas</button><button id="bdone" class="go">Done</button></div>
+  <div id="bmore" hidden><b>Start from something</b><div class="strip" id="bready"></div><b>Your three boards</b><div class="row"><span id="bslots" style="display:contents"></span><button id="bclear">🧹 Clear this board</button></div></div></div>
+<div id="tea" class="trayb" hidden><p id="tn" role="status"></p><div class="row" id="twho"></div><div class="strip" id="tdrinks"></div><div class="row"><button id="train">🌧 Rain</button><button id="tnext">👋 Invite two others</button></div></div>
+<div id="dress" class="trayb" hidden><p id="dt" role="status"></p><div class="strip" id="dwho"></div><div class="strip" id="dcols"></div><div class="strip" id="dhats"></div><div class="row"><button id="drand">🎲 Everyone, surprise me</button><button id="dreset">Own clothes</button><button id="ddone" class="go">Done</button></div></div>
+<div id="more" class="sheet" hidden><h2>What shall we do?</h2><div id="mgrid"></div><button id="closemore">Back to the garden</button></div>
+<div id="days" class="sheet" hidden><h2>Special days</h2><div id="xlist"></div><h3>Add a day</h3><div class="form"><input id="xn" maxlength="24" placeholder="Who is it for?" aria-label="Who is it for?" autocomplete="off" dir="auto"><div class="two"><select id="xd" aria-label="Day"></select><select id="xm" aria-label="Month"></select></div><select id="xk" aria-label="What kind of day"><option value="birthday">🎂 Birthday</option><option value="other">💛 Another special day</option></select><textarea id="xmsg" rows="2" maxlength="220" placeholder="A message they’ll see on the day" aria-label="Message" dir="auto"></textarea><button id="xadd">Save this day</button></div>
+  <h3>How the garden is dressed</h3><div class="row" id="xtheme"></div><p class="sm" style="margin-top:6px">Ramadan and Eid follow the calendar, so they can be a day off from the moon sighting. Pick one here any time.</p>
+  <h3>Your name on surprise links</h3><input id="xme" maxlength="24" placeholder="From…" aria-label="Your name" autocomplete="off" dir="auto" style="width:100%"><p class="sm" style="margin:6px 0 12px">Days are kept on this device only. 🔗 Send makes a link that opens the party and your message on their phone.</p><button id="closedays">Back to the garden</button></div>
+<div id="card" role="dialog" aria-labelledby="ct" hidden><div><div id="ci"></div><h2 id="ct"></h2><p id="cp"></p><p id="cs"></p><div id="cb"></div></div></div>
+<div id="post" hidden><div><canvas id="pcv" role="img" aria-label="Your postcard"></canvas><div class="strip" id="pstamps"></div><input id="pto" maxlength="24" placeholder="Dear…" aria-label="Who is it for?" autocomplete="off" dir="auto"><textarea id="pmsg" rows="3" maxlength="190" placeholder="Wish you were here." aria-label="Your message" dir="auto"></textarea><input id="pfrom" maxlength="24" placeholder="Love…" aria-label="Your name" autocomplete="off" dir="auto"><div class="row"><button id="postx">Back</button><button id="psend">💌 Send it</button></div></div></div>
 <div id="fade"></div>
 <div id="tag" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -303,11 +347,14 @@ input{flex:1;min-width:0;font:400 16px var(--body);color:var(--ink);background:#
 <script src="curios.js"></script>
 <script src="garden.js"></script>
 <script src="places.js"></script>
+<script src="corners.js"></script>
 <script src="secrets.js"></script>
 <script src="journal.js"></script>
 <script src="darkroom.js"></script>
 <script src="moments.js"></script>
 <script src="cat.js"></script>
+<script src="bricks.js"></script>
+<script src="extras.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

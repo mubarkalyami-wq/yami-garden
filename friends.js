@@ -103,7 +103,7 @@ function update(dt,now){
   time=now;const train=LIST.filter(f=>f.follow),sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   if(partyT&&time>partyT)stopParty();
   const beat=A.beat();choreo(beat);
-  for(const f of LIST){f.beat=beat;
+  for(const f of LIST){f.beat=beat;if(f.guest){f.talkT=Math.max(0,f.talkT-dt);if(f.bubT&&time>f.bubT){f.bub.hidden=true;f.bubT=0}continue}
     const dx=P.x-f.x,dz=P.z-f.z,dist=Math.hypot(dx,dz),ang=Math.atan2(dx,dz);let pose='idle',look=false,faceTo=null;f.talkT=Math.max(0,f.talkT-dt);
     if(f.emote&&time>f.emote.until)f.emote=null;if(f.bubT&&time>f.bubT){f.bub.hidden=true;f.bubT=0}
     const seated=f.act&&f.act.slid;
@@ -166,7 +166,7 @@ function chips(list){const f=chat;if(!f)return;const m=A.missions?.chip(f.id);
   $('chips').textContent='';for(const t of[...(m&&!list?[m]:[]),...all]){const b=document.createElement('button');b.type='button';b.textContent=t;if(t===m)b.className='hot';b.onclick=()=>send(t,true);$('chips').appendChild(b)}$('chips').scrollLeft=0}
 function header(){$('dot').style.background=chat.col;$('who').textContent=chat.name+' ✎';$('who').hidden=false;$('rename').hidden=true}
 const reach=f=>f.little?1.75:2.35;
-function open(f,jump){if(A.place)return;A.stand?.();
+function open(f,jump){if(A.place||f.guest)return;A.stand?.();
   if(abort)abort.abort();busy=false;live=null;game=null;chat=f;A.setTour(false);A.setFly(false);for(const i of['fsheet','msheet','album','tag','toast'])$(i).hidden=true;$('hud').hidden=true;
   const sit=f.act&&f.act.slid;focusAng=sit?f.act.rot:Math.atan2(P.x-f.x,P.z-f.z);const R=reach(f);
   if(jump||Math.hypot(P.x-f.x,P.z-f.z)>12){if(!sit)focusAng=[f.rot,f.rot+.8,f.rot-.8,f.rot+1.6,f.rot-1.6,f.rot+Math.PI].find(a=>!colliders.some(c=>Math.hypot(f.x+Math.sin(a)*R*.7-c[0],f.z+Math.cos(a)*R*.7-c[1])<c[2]+.4))??f.rot;
@@ -196,7 +196,7 @@ function persona(f){
   return`You are improvising a made-up cartoon character in a family-friendly storybook garden game. The player is chatting with you.
 Character: ${clean(f.name)}, ${f.about}.
 Right now: it is ${A.now()} in the ${A.zoneAt(f.x,f.z)}, and you were just ${doing}. ${A.missions?.story()||''}
-The garden has: koi pond with an arched bridge, a duck with four ducklings, bunnies, twenty kinds of flowers, a rose garden with a gazebo (west), a fountain in the Moon Garden (south-west), a windmill (south-east), a sunflower field with a scarecrow (east), a cottage with an orange cat (Mikan by default, she can be petted, fed fish, played with, and taken for walks) and a washing line (north-east), a giant cherry tree (north), a wisteria tunnel (north-west), a picnic and a flower swing near the gate.
+The garden has: koi pond with an arched bridge, a duck with four ducklings, bunnies, twenty kinds of flowers, a rose garden with a gazebo (west), a fountain in the Moon Garden (south-west), a windmill (south-east), a sunflower field with a scarecrow (east), a cottage with an orange cat (Mikan by default, she can be petted, fed fish, played with, and taken for walks) and a washing line (north-east), a giant cherry tree (north), a wisteria tunnel (north-west), a little tea house by the pond, a rowing boat, a table for building with toy bricks, a dressing corner full of hats, a picnic and a flower swing near the gate.
 Friends here: ${others}.
 How to be fun: be specific and surprising, commit to silly bits, build on what the player says, tease gently, ask playful questions, mention what the friends or animals are up to, start tiny games or dares inside the garden. No generic compliments, no lecturing.
 Rules: reply in the language the player writes in. One to three short sentences. Suitable for young children. No romance or flirting. You are a game character, so never claim to know anything about the player's real life. Plain text.

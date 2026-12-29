@@ -354,12 +354,14 @@ void main(){
 const FS_FIG=`#version 300 es
 precision highp float;
 in vec3 vCol,vN,vW,vUV;in float vGlow;in vec4 vSh;out vec4 o;
-uniform vec3 uSunDir,uSunCol,uSkyAmb,uFogCol,uCam;in float vR;uniform float uNight,uFogD,uMode,uExpr,uShadowStr,uFogK,uGhost;uniform highp sampler2DShadow uShadow;uniform sampler2D uFace,uCloth;uniform vec3 uLamp[10];
+uniform vec3 uSunDir,uSunCol,uSkyAmb,uFogCol,uCam;in float vR;uniform float uNight,uFogD,uMode,uExpr,uShadowStr,uFogK,uGhost;uniform vec4 uDye;uniform vec3 uSkin;uniform float uDyeLow;uniform highp sampler2DShadow uShadow;uniform sampler2D uFace,uCloth;uniform vec3 uLamp[10];
 void main(){
   if(uMode>1.5&&uMode<2.5){o=vec4(1.);return;}
   if(uMode>2.5&&vR>13.15)discard;
   vec4 f=texture(uFace,vec2(vUV.x+uExpr/6.,vUV.y)),q=texture(uCloth,vUV.xy);
   vec3 base=vCol;if(vUV.z>1.5)base=q.rgb;else base=mix(base,f.rgb,f.a*smoothstep(.55,.95,vUV.z));
+  /* dyed clothes: the new colour keeps the painted folds */
+  if(uDye.a>.5){float w=vUV.z>1.5?max(step(fract(vUV.y*5.),.5),uDyeLow):vUV.z<-.5?1.:0.;w*=vUV.z>1.5?smoothstep(.03,.07,distance(base,uSkin)):1.;float l=dot(base,vec3(.3,.45,.25));base=mix(base,uDye.rgb*mix(.5,1.12,smoothstep(0.,.95,l)),w*.94);}
   vec3 scene=(uSunCol+uSkyAmb)*.93+.05;
   float fog=1.-exp(-pow(distance(vW,uCam)*uFogD*uFogK,2.));
   if(uMode>.5&&uMode<1.5){vec3 c=mix(base*.2,vec3(.13,.085,.075),.6)*mix(vec3(1.),scene,.75);o=vec4(mix(c,uFogCol,fog),uGhost);return;}

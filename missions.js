@@ -70,7 +70,7 @@ function makeCamera(A){
   $('closea').onclick=()=>$('album').hidden=true;
   $('psave').onclick=async()=>{if(!downloads||!shot)return;try{const bin=atob(shot.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);await downloads.save({filename:'yami-garden-photo.jpg',data:new Blob([a],{type:'image/jpeg'})})}catch(e){if(e?.code!=='declined')A.toast('The photo could not be saved')}};
   $('pclose').onclick=()=>{$('polaroid').hidden=true;if($('chat').hidden)$('hud').hidden=false;A.missions.photoClosed()};
-  return{group,selfie,shoot,mode,cheese,setLook,get look(){return pro()?0:look},get tall(){return tall},openAlbum,inFrame,frame,zoomTo(z){zoom=z;$('pzoom').textContent=z===1?'1×':z===.55?'2×':'3×'},get on(){return on},get zoom(){return on?zoom:null}}}
+  return{show,get shot(){return shot},group,selfie,shoot,mode,cheese,setLook,get look(){return pro()?0:look},get tall(){return tall},openAlbum,inFrame,frame,zoomTo(z){zoom=z;$('pzoom').textContent=z===1?'1×':z===.55?'2×':'3×'},get on(){return on},get zoom(){return on?zoom:null}}}
 
 function makeMissions(A){
   const{P,F,RIG,nav,T}=A,$=i=>document.getElementById(i),any=a=>a[Math.random()*a.length|0],by=F.by,near=(x,z,r)=>Math.hypot(P.x-x,P.z-z)<r&&P.y<6;
