@@ -1,10 +1,10 @@
 'use strict';
 /* New corners of the garden: the tea house, the dock, the brick table and the dressing corner. */
-const NOOK={tea:[-13.6,-19.2],dock:[8.05,11.95],bricks:[14.8,36.4],ward:[-5.6,38.8],table:[-5.4,53.2]};
-for(const[k,r]of[['tea',3.7],['bricks',3],['ward',1.9],['table',1.5]])clearings.push([...NOOK[k],r]);
+const NOOK={tea:[-13.6,-19.2],dock:[8.05,11.95],bricks:[14.8,36.4],ward:[-5.6,38.8],table:[-5.4,53.2],bake:[7.6,27.6],music:[-5.4,25]};
+for(const[k,r]of[['tea',3.7],['bricks',3],['ward',1.9],['table',1.5],['bake',2.3],['music',2.5]])clearings.push([...NOOK[k],r]);
 clearings.push([NOOK.ward[0]+2.4,NOOK.ward[1],2]);
-const NOGRASS=[[...NOOK.tea,3.1],[...NOOK.bricks,2.5],[...NOOK.ward,1.35],[NOOK.ward[0]+1.9,NOOK.ward[1],2.1]];
-for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(!t.far&&t.kind==='bush'&&[['tea',4.2],['bricks',3.4],['ward',2.2],['table',1.7]].some(([k,r])=>Math.hypot(t.x-NOOK[k][0],t.z-NOOK[k][1])<r))TREES.splice(i,1)}
+const NOGRASS=[[...NOOK.tea,3.1],[...NOOK.bricks,2.5],[...NOOK.ward,1.35],[...NOOK.bake,1.6],[...NOOK.music,2],[NOOK.ward[0]+1.9,NOOK.ward[1],2.1]];
+for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(!t.far&&t.kind==='bush'&&[['tea',4.2],['bricks',3.4],['ward',2.2],['table',1.7],['bake',2.6],['music',2.8]].some(([k,r])=>Math.hypot(t.x-NOOK[k][0],t.z-NOOK[k][1])<r))TREES.splice(i,1)}
 const TEAROT=Math.atan2(-NOOK.tea[0],-NOOK.tea[1]),DOCKA=Math.atan2(NOOK.dock[1],NOOK.dock[0]);
 /* where you stand to open the tea house door: the side that looks at the pond path */
 const TEADOOR=[NOOK.tea[0]+Math.sin(TEAROT)*2.9,NOOK.tea[1]+Math.cos(TEAROT)*2.9];
@@ -52,6 +52,23 @@ function cornersStatics(G){
     g.cyl(1.75,0,.1,.24,.2,.05,12,WOOD2);g.tube([[1.75,.05,.1],[1.75,1.75,.1]],.03,.025,6,WOOD);for(let i=0;i<4;i++){const a=i*1.57+.4;g.tube([[1.75,1.6,.1],[1.75+Math.cos(a)*.2,1.68,.1+Math.sin(a)*.2],[1.75+Math.cos(a)*.24,1.78,.1+Math.sin(a)*.24]],.018,.014,5,WOOD)}g.cyl(1.75,1.76,.1,.26,.25,.02,14,hex('#e2bd5a'));g.cyl(1.75,1.78,.1,.14,.1,.12,12,hex('#d6ac48'));
     g.box(-1.85,.1,.05,.6,.1,.4,WOOD2);const m=new Geo();for(let i=0;i<20;i++){const a=i/20*TAU,b=(i+1)/20*TAU;m.tri([0,0,0],[Math.cos(a)*.36,Math.sin(a)*.62,0],[Math.cos(b)*.36,Math.sin(b)*.62,0],hex('#cfe6ee'),hex('#a9cbd8'),hex('#dff0f4'));m.tube([[Math.cos(a)*.38,Math.sin(a)*.64,0],[Math.cos(b)*.38,Math.sin(b)*.64,0]],.035,.035,5,hex('#e2b95a'))}g.place(m,-1.85,.85,.05,.2);
     G.place(g,x,0,z,r);solid(x-.55,z-.8,.5);solid(x-.55,z,.5);solid(x-.55,z+.8,.5);solid(x+.1,z-1.75,.3);solid(x+.05,z+1.85,.35)}
+  /* ---------- the bakery: a counter, a striped awning, a little brick oven ---------- */
+  {const[x,z]=NOOK.bake,g=new Geo(),PK=hex('#f7a8bd'),MINT=hex('#a9d8c0');g.box(0,.04,0,2.9,.08,2.2,STONE);g.box(0,.5,.62,2.5,.92,.62,CREAM);g.box(0,.97,.62,2.66,.07,.76,WOOD);for(let i=0;i<7;i++)g.box(-1.08+i*.36,.5,.935,.3,.74,.02,i%2?PK:MINT);
+    for(const s of[-1,1])for(const q of[.86,-.95])g.box(s*1.32,1.25,q,.1,2.4,.1,WOOD2);const N=9;for(let i=0;i<N;i++){const a=-1.5+i*3/N,b=a+3/N,q=i%2?WHITE:PK;g.quad([a,3.05,-1.05],[a,2.28,1.22],[b,2.28,1.22],[b,3.05,-1.05],q);g.quad([b,3.04,-1.05],[b,2.27,1.22],[a,2.27,1.22],[a,3.04,-1.05],mixc(q,[.4,.2,.2],.12));for(const d of[0,1])g.tri(d?[b,2.28,1.22]:[a,2.28,1.22],[(a+b)/2,2.08,1.24],d?[a,2.28,1.21]:[b,2.28,1.21],q)}
+    /* back shelves with bread and jars */
+    g.box(0,1.5,-1,2.7,3,.06,hex('#f3dcc0'));g.box(0,.5,-.965,2.7,.9,.02,hex('#e9b9bd'));g.glow=.35;for(const y of[1.12,1.6]){g.box(-.35,y,-.85,1.7,.045,.28,WOOD2);for(let i=0;i<6;i++){const X=-1.05+i*.28;if((i+(y>1.3?1:0))%3===0)g.blob([X,y+.09,-.85],.11,.075,.08,hex('#e2ac5e'),hex('#b5762f'),1);else if((i+(y>1.3?1:0))%3===1){g.cyl(X,y+.02,-.85,.06,.06,.15,9,pick([hex('#f4a3b0'),hex('#a9c47a'),hex('#fff1d0')],R));g.cyl(X,y+.17,-.85,.065,.065,.03,9,WOOD2)}else{g.cyl(X,y+.02,-.85,.055,.075,.08,9,PK);g.blob([X,y+.12,-.85],.075,.055,.075,WHITE,CREAM,1)}}}
+    g.glow=0;g.box(1.02,.6,-.5,.72,1.1,.66,hex('#c2694a'));for(let i=0;i<5;i++)g.box(1.02,.18+i*.21,-.168,.73,.015,.01,hex('#e6b79c'));g.blob([1.02,1.15,-.5],.38,.3,.34,hex('#c97a58'),hex('#a4543a'),2);g.box(1.02,1.75,-.6,.2,1.7,.2,hex('#a4543a'));g.glow=1;g.box(1.02,.62,-.162,.36,.28,.02,hex('#ff9a3c'));g.glow=0;g.box(1.02,.44,-.14,.46,.05,.08,STONE2);
+    g.box(.6,.3,-.3,.42,.44,.42,WOOD2);/* a stool for short bakers */
+    {const s=new Geo();s.box(0,0,0,1.15,.36,.05,WOOD);s.cyl(-.3,-.09,.04,.06,.09,.09,10,PK);s.blob([-.3,.06,.05],.1,.08,.05,WHITE,CREAM,1);s.blob([-.3,.14,.05],.03,.03,.03,RED,RED,1);for(let i=0;i<4;i++)s.blob([-.05+i*.14,0,.03],.05,.035,.02,hex('#e2ac5e'),hex('#b5762f'),1);g.place(s,0,2.62,1.16,0)}
+    for(const s of[-1,1]){g.tube([[s*.95,2.4,.9],[s*.95,2.12,.9]],.008,.008,3,WOOD2);g.glow=1;g.blob([s*.95,2,.9],.12,.15,.12,hex('#ffd88a'),hex('#ff9a4a'),1);g.glow=0;if(s>0)lamps.push([x-1.15,2.25,z])}
+    G.place(g,x,0,z,-Math.PI/2);solid(x,z-.75,1.15);solid(x,z+.75,1.15);solid(x-.2,z,1.05)}
+  /* ---------- the music corner: a small round stage with paper notes on strings ---------- */
+  {const[x,z]=NOOK.music,g=new Geo();g.cyl(0,0,0,2.02,2.06,.16,30,WOOD);g.cyl(0,.161,0,1.96,1.96,.004,30,mixc(WOOD,WHITE,.25));for(let i=0;i<14;i++){const a=i/14*TAU;if(Math.cos(a)<.55)g.blob([Math.sin(a)*2.08,.1,Math.cos(a)*2.08],.12,.1,.12,pick([PINK,hex('#ffd23f'),WHITE],R),hex('#e8a0b8'),1)}
+    for(const X of[-1.05,1.08]){g.cyl(X,.16,-.62,.27,.25,.42,12,WOOD2);g.cyl(X,.58,-.62,.25,.25,.02,12,mixc(WOOD,WHITE,.3))}
+    const T=[-1.7,3,-1.35],U_=[1.7,3,-1.35];for(const q of[T,U_]){g.tube([[q[0],0,q[2]],q],.05,.045,7,WOOD2);g.blob(q,.09,.09,.09,hex('#e8c66a'),hex('#b88f38'),1)}const S=u=>[lerp(-1.7,1.7,u),3-.45*Math.sin(u*Math.PI),-1.35];g.tube([0,.2,.4,.6,.8,1].map(S),.012,.012,4,WOOD2);
+    for(let i=0;i<7;i++){const p=S((i+1)/8),c=hex(['#e8566a','#f5903f','#f7c63a','#8cc152','#3fa7a3','#5a9be0','#8a6cd0'][i]),h=.22+(i%2)*.14;g.tube([p,[p[0],p[1]-h,p[2]]],.006,.006,3,WOOD2);g.blob([p[0]-.035,p[1]-h-.24,p[2]],.07,.05,.025,c,c,1);g.box(p[0]+.025,p[1]-h-.12,p[2],.018,.26,.02,c);if(i%2)g.box(p[0]+.065,p[1]-h-.02,p[2],.09,.05,.02,c)}
+    for(const s of[-1,1]){g.glow=1;g.blob([s*1.7,2.62,-1.2],.12,.15,.12,hex('#ffd88a'),hex('#ff9a4a'),1);g.glow=0;lamps.push([x-1.2,2.6,z-s*1.7])}
+    G.place(g,x,0,z,Math.PI/2);solid(x-.2,z-.7,1.35);solid(x-.2,z+.7,1.35)}
 }
 
 /* ---------- inside the tea house: open to the water, with a roof for the rain to land on ---------- */

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Yami Garden</title>
+<title>Moonpetal</title>
 <meta name="description" content="A hand-drawn style 3D flower garden to stroll through with eight friends and an orange cat. Dance, take photos, plant flowers and find little secrets.">
-<meta property="og:title" content="Yami Garden">
+<meta property="og:title" content="Moonpetal">
 <meta property="og:description" content="Come for a walk in a hand-drawn 3D garden.">
 <meta property="og:url" content="https://mubarkalyami-wq.github.io/yami-garden/">
 <meta property="og:type" content="website">
@@ -83,8 +83,8 @@ button:disabled{opacity:.6;cursor:wait}
 #start small{display:block;margin-top:11px;font-size:13px}
 </style>
 <div id="start">
-  <h1>Yami Garden</h1>
-  <p>A whole garden to wander with your friends. Chat, plant things, take photos, finish nine little missions, build with bricks, stop for tea. The rest you can find yourself.</p>
+  <h1>Moonpetal</h1>
+  <p>A whole garden to wander with your friends. Chat, plant things, take photos, finish nine little missions, build with bricks, bake a cake, play the flower piano. The rest you can find yourself.</p>
   <p id="whot"></p><div class="strip" id="wchips"></div>
   <button id="enter" disabled>Growing the garden…</button>
   <small id="note">Walk with your left thumb, drag to look, tap a flower to learn its name. Sound on!</small>
@@ -303,8 +303,8 @@ input{flex:1;min-width:0;font:400 16px var(--body);color:var(--ink);background:#
 .strip button.sw.on{outline:3px solid var(--rose);outline-offset:-1px;border-color:#fff}
 .strip button.none{background:#fffdf6;font-size:15px}
 #bmore{border-top:1px dashed #b7b49a;padding-top:8px;display:grid;gap:7px}#bmore b{font-size:13px}
-#mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
-.tile{border-radius:18px;padding:10px 8px;display:grid;justify-items:center;gap:1px;line-height:1.25;box-shadow:none;background:#fffdf4}
+#mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.tile{border-radius:18px;padding:10px 4px;font-size:13px;align-content:start;display:grid;justify-items:center;gap:1px;line-height:1.25;box-shadow:none;background:#fffdf4}
 .tile .ti{font-size:29px;line-height:1.2}.tile small{font-weight:400;font-size:12px;color:#5c6b52}
 #card{position:fixed;inset:0;z-index:206;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(30,45,30,.45)}
 #card>div{background:var(--paper);border:3px solid #e2b93f;border-radius:26px;padding:20px;text-align:center;width:min(100%,350px);max-height:86vh;overflow:auto;box-shadow:0 16px 50px rgba(20,30,10,.4);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
@@ -334,10 +334,25 @@ select,textarea{font:400 16px var(--body);color:var(--ink);background:#fff;borde
 <div id="who_" class="sheet" hidden><h2>Who’s playing?</h2><p class="sm">Everyone gets their own flowers, missions, photos, bricks and outfits. Names have no password.</p><p id="wsay" role="status" hidden></p><div id="wlist"></div><button id="wnew">＋ Someone new</button>
   <form id="wform" hidden><b id="wt"></b><input id="wname" maxlength="16" placeholder="Name" aria-label="Name" autocomplete="off" dir="auto"><div class="strip" id="wfaces"></div><div class="row"><button id="wok" class="go"></button><button type="button" id="wcancel">Never mind</button></div></form>
   <h3>Save file</h3><p class="sm">A copy of the garden you’re playing now. Send it to another phone, or keep it as a backup. It holds your photos and messages, so only share it with people you trust. It doesn’t update by itself.</p><div id="wfound" hidden></div><div class="row"><button id="wkeep">💾 Keep my garden</button><button id="wbring">📂 Bring a garden back</button></div><p class="sm" id="wkept" style="margin-top:7px"></p><input id="wfile" type="file" accept=".txt,.json,text/plain,application/json" hidden><button id="wclose">Close</button></div>
+<style>
+#pads{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;touch-action:none}.pad{min-height:86px;padding:0;border-radius:14px 14px 20px 20px;border-color:rgba(50,40,40,.35);box-shadow:inset 0 -10px 0 rgba(0,0,0,.12)}.pad.hit{transform:translateY(5px);filter:brightness(1.25)}.pad.next{outline:4px solid #fff;outline-offset:-7px;animation:glow .7s infinite alternate}
+@keyframes glow{to{filter:brightness(1.35)}}@media(prefers-reduced-motion:reduce){.pad.next{animation:none}}
+#bakebody{display:flex;flex-direction:column;gap:8px}#oven{position:relative;height:34px;border:2px solid var(--edge);border-radius:999px;margin:4px 8px;background:linear-gradient(90deg,#fff3cf 0 58%,#f0b64a 61% 83%,#8a4f2a 87%)}#oven b{position:absolute;top:-7px;width:8px;height:44px;margin-left:-4px;border-radius:5px;background:var(--rose);border:2px solid #fff}
+.trayb .row button.big{font-size:18px;padding:10px 28px}
+#gbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));z-index:64;display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--rose);border-radius:999px;padding:4px 5px 4px 14px;font-weight:600;font-size:14px;white-space:nowrap}#gbar[hidden]{display:none}#gbar button{padding:3px 11px;min-height:38px;font-size:13px;box-shadow:none}
+#gtap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom));z-index:64;min-width:210px;min-height:84px;border-radius:30px;font-size:22px;touch-action:none}#gtap.now{background:var(--rose);color:#fff;border-color:#a83a55;scale:1.08}
+#games .go{background:var(--leaf);border-color:#2f6238;color:#fff}.xrow .best{display:block;color:#8a5a10;margin-top:3px;font-weight:600}#gfish{font-size:14px;margin:10px 0 14px;line-height:1.7}
+body[data-play] #toast{top:calc(12px + env(safe-area-inset-top))}body[data-play=fish] #gbar{top:calc(12px + env(safe-area-inset-top))}body[data-play=fish] #toast{top:calc(72px + env(safe-area-inset-top))}
+@media(max-height:520px){.pad{min-height:62px}#bake,#music,#tea{left:auto;right:8px;bottom:8px;width:47vw;max-width:none;margin:0;border-bottom:2px solid var(--edge);border-radius:22px;max-height:calc(100% - 16px);overflow:auto}body[data-play=bake] #toast,body[data-play=music] #toast{left:26%;max-width:46vw}#gtap{min-height:60px;bottom:16px;left:auto;right:20px;transform:none}}
+</style>
+<div id="bake" class="trayb" hidden><p id="baket" role="status"></p><div id="bakebody"></div></div>
+<div id="music" class="trayb" hidden><p id="musict" role="status"></p><div id="pads"></div><div class="strip" id="mvoices"></div><div class="strip" id="mtunes"></div><div class="row"><button id="mrec">🔴 Record</button><button id="moct">🎵 Middle</button><button id="mdone_" class="go">Done</button></div></div>
+<div id="games" class="sheet" hidden><h2>Mini games</h2><div id="glist"></div><p id="gfish"></p><button id="closegames">Back to the garden</button></div>
+<div id="gbar" hidden><span id="gtext"></span><button id="gstop">Stop</button></div><button id="gtap" hidden>Wait for it…</button>
 <div id="garrow" hidden></div>
 <div id="build" class="trayb" hidden><p id="bn" role="status"></p><div class="strip" id="bcols"></div><div class="strip" id="bshapes"></div><div class="row"><button id="bturn">Turn</button><button id="brub">Take off</button><button id="bundo">Undo</button><button id="bphoto" aria-label="Photo">📷</button><button id="bopt">Ideas</button><button id="bdone" class="go">Done</button></div>
   <div id="bmore" hidden><b>Start from something</b><div class="strip" id="bready"></div><b>Your three boards</b><div class="row"><span id="bslots" style="display:contents"></span><button id="bclear">🧹 Clear this board</button></div></div></div>
-<div id="tea" class="trayb" hidden><p id="tn" role="status"></p><div class="row" id="twho"></div><div class="strip" id="tdrinks"></div><div class="row"><button id="train">🌧 Rain</button><button id="tnext">👋 Invite two others</button></div></div>
+<div id="tea" class="trayb" hidden><p id="tn" role="status"></p><div class="row" id="twho"></div><div class="strip" id="tdrinks"></div><div class="strip" id="cakes" hidden></div><div class="row"><button id="tcake">🧁 Cake</button><button id="train">🌧 Rain</button><button id="tnext">👋 Others</button></div></div>
 <div id="dress" class="trayb" hidden><p id="dt" role="status"></p><div class="strip" id="dwho"></div><div class="strip" id="dcols"></div><div class="strip" id="dhats"></div><div class="row"><button id="drand">🎲 Everyone, surprise me</button><button id="dreset">Own clothes</button><button id="ddone" class="go">Done</button></div></div>
 <div id="more" class="sheet" hidden><h2>What shall we do?</h2><div id="mgrid"></div><button id="closemore">Back to the garden</button></div>
 <div id="days" class="sheet" hidden><h2>Special days</h2><div id="xlist"></div><h3>Add a day</h3><div class="form"><input id="xn" maxlength="24" placeholder="Who is it for?" aria-label="Who is it for?" autocomplete="off" dir="auto"><div class="two"><select id="xd" aria-label="Day"></select><select id="xm" aria-label="Month"></select></div><select id="xk" aria-label="What kind of day"><option value="birthday">🎂 Birthday</option><option value="other">💛 Another special day</option></select><textarea id="xmsg" rows="2" maxlength="220" placeholder="A message they’ll see on the day" aria-label="Message" dir="auto"></textarea><button id="xadd">Save this day</button></div>
@@ -371,6 +386,7 @@ select,textarea{font:400 16px var(--body);color:var(--ink);background:#fff;borde
 <script src="cat.js"></script>
 <script src="bricks.js"></script>
 <script src="extras.js"></script>
+<script src="play.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

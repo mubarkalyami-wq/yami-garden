@@ -112,7 +112,7 @@ function buildStatics(){
     for(let i=0;i<=28;i++){const z=-14.6+i*1.0428,y=bridgeY(z);g.box(s,y+.48,z,.13,1.05,.13,hex('#c4553f'));if(i%7===0){g.blob([s,y+1.14,z],.13,.15,.13,hex('#e8c66a'),hex('#b88f38'),1)}}}
   for(const z of[-7,7])for(const s of[-1.4,1.4])g.cyl(s,-1.3,z,.2,.18,1.3+bridgeY(z),8,WOOD2);
   /* pond edge: rocks and frogs */
-  for(let i=0;i<120;i++){const a=i/120*TAU+R()*.03,r=13.25+R()*.5,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<2.4)continue;rock(g,R,x,.02,z,.22+R()*R()*.7)}
+  for(let i=0;i<120;i++){const a=i/120*TAU+R()*.03,r=13.25+R()*.5,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<2.4)continue;rock(g,R,x,Math.hypot(x-7.5,z-11.2)<2.1?-3:.02,z,.22+R()*R()*.7)}/* none through the dock */
   for(const[x,z]of[[12.7,4.4],[-11,7.6],[6,-12.3],[-13,-3]])frog(g,x,.36,z,Math.atan2(-x,-z));
   /* cottage with the sleeping cat */
   g.place(cottage(),45,0,-40,-.78);solid(45,-40,3.2);solid(43.7,-41.3,2.2);solid(46.4,-38.7,2.2);

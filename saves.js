@@ -13,7 +13,7 @@ const SAVE=(()=>{
   const tx=async(mode,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('photos',mode),r=f(t.objectStore('photos'));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)})};
   const photosOf=async id=>{let a=null;try{a=await tx('readonly',s=>s.get(id))||[]}catch(e){}const old=json(raw(key(PH,id)),[]);return(a||[]).concat((Array.isArray(old)?old:[]).filter(p=>!(a||[]).some(q=>q.id===p.id)))};
   const api={me:first.list.find(q=>q.id===me),id:me,hooks,get:k=>raw(key(k)),set(k,v){if(!locked)LS.setItem(key(k),v)},del(k){if(!locked)LS.removeItem(key(k))},
-    async loadPhotos(){try{return await tx('readonly',s=>s.get(me))||[]}catch(e){return null}},async savePhotos(a){if(locked)return true;try{await tx('readwrite',s=>s.put(a,me));return true}catch(e){return false}},open:show};
+    everyone:()=>people().list.map(q=>({id:q.id,name:q.name,face:q.face,me:q.id===me,x:json(raw(key(C_,q.id)),{})})),async loadPhotos(){try{return await tx('readonly',s=>s.get(me))||[]}catch(e){return null}},async savePhotos(a){if(locked)return true;try{await tx('readwrite',s=>s.put(a,me));return true}catch(e){return false}},open:show};
   const flush=()=>{for(const f of hooks)try{f()}catch(e){}};
 
   /* ---------- a glance at someone's garden ---------- */
@@ -27,7 +27,7 @@ const SAVE=(()=>{
   async function wipe(id){for(const k of[...KEYS,PH])try{LS.removeItem(key(k,id))}catch(e){}try{await tx('readwrite',s=>s.delete(id))}catch(e){}}
 
   /* ---------- the file ---------- */
-  async function pack(){flush();const data={};for(const k of KEYS){const v=json(raw(key(k)));if(v!==null)data[k]=v}const photos=await photosOf(me);return new File([JSON.stringify({app:'yami-garden',v:1,uid:api.me.uid,name:api.me.name,face:api.me.face,at:Date.now(),data,photos})],'yami-garden-save.txt',{type:'text/plain'})}
+  async function pack(){flush();const data={};for(const k of KEYS){const v=json(raw(key(k)));if(v!==null)data[k]=v}const photos=await photosOf(me);return new File([JSON.stringify({app:'yami-garden',v:1,uid:api.me.uid,name:api.me.name,face:api.me.face,at:Date.now(),data,photos})],'moonpetal-save.txt',{type:'text/plain'})}
   /* only things a garden really holds get in, whatever the file says */
   function unpack(t){const o=json(t);if(!obj(o)||o.app!=='yami-garden'||!obj(o.data))return null;const d=o.data,out={},num=Number.isFinite,s=d[G];
     if(obj(s)){const c={t:num(s.t)&&s.t>0?s.t:1};for(const k of['day','play','bro','over','lastSeen'])c[k]=num(s[k])?s[k]:0;c.secrets=obj(s.secrets)?s.secrets:{};c.notes=obj(s.notes)?s.notes:{};for(const k of['letters','months','bricks','morn'])c[k]=(Array.isArray(s[k])?s[k]:[]).filter(q=>num(q)||typeof q==='string');for(const k of['built','fox','fence','cam','book','far','home','city','end'])c[k]=!!s[k];
@@ -55,7 +55,7 @@ const SAVE=(()=>{
   function show(){sure=null;$('wform').hidden=$('wfound').hidden=true;say('');$('who_').hidden=false;$('who_').scrollTop=0;list();prepare()}
   async function keep(){if(!file)return;const f=file;let ok=true;if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return;ok=false}}else ok=false;
     if(!ok){const u=URL.createObjectURL(f),a=el('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000)}try{change(p=>{p.list.find(q=>q.id===me).kept=Date.now()})}catch(e){}say('Your save file is ready. Keep it somewhere safe, or send it to your other phone.');list()}
-  async function bring(f){say('');$('wfound').hidden=true;if(!f)return;let g=null;try{if(f.size<6e7)g=unpack(await f.text())}catch(e){}if(!g){say('That doesn’t look like a Yami Garden save file. It’s called yami-garden-save.txt.');return}
+  async function bring(f){say('');$('wfound').hidden=true;if(!f)return;let g=null;try{if(f.size<6e7)g=unpack(await f.text())}catch(e){}if(!g){say('That doesn’t look like a garden save file. Its name ends in “save.txt”.');return}
     const p=people(),same=p.list.find(q=>q.uid===g.uid),box=$('wfound'),acts=el('div','row'),mine=p.list.find(q=>q.id===me);box.replaceChildren(el('b','',`${g.face} ${label(g)}`),el('span','',`${about(g.info)}${g.at?' · saved '+day(g.at):''}`),acts);box.firstChild.dir='auto';
     const run=async(id,q)=>{if(busy)return;busy=true;say('Bringing the garden back…');flush();if(id===me)locked=true;const r=await pour(id,g);busy=false;if(!r){locked=false;say('There isn’t enough room on this device. Nothing was changed.');return}try{change(o=>{const x=o.list.find(z=>z.id===id);if(x)Object.assign(x,q);else o.list.push({id,...q});o.now=id})}catch(e){locked=false;if(id!==me)await wipe(id);say('There isn’t enough room on this device.');return}locked=true;if(r==='photos')alert('The garden is back, but this browser couldn’t keep its photos.');location.reload()};
     const info=peek(k=>raw(key(k)),(await photosOf(me)).length),blank=!mine.name&&!info.plants&&!info.found&&!info.missions&&!info.photos&&!info.secrets&&!info.used,q={uid:g.uid,name:g.name,face:g.face,kept:g.at};
