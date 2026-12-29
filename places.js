@@ -80,7 +80,7 @@ function makePlaces(A){
 
   /* ---------- the hill at sunset ---------- */
   {const f=(x,z)=>{const r=Math.hypot(x,z);return 2.2*Math.exp(-r*r/90)-smooth(10,60,r)*5+.25*NOISE(x*.2,z*.2)},g=new Geo(),R=rng(12);land(g,f,-70,70,-70,50,64,58,(x,z)=>mixc(c('#6f9a48'),c('#a8b557'),NOISE(x*.25,z*.25)));for(let i=0;i<620;i++){const a=R()*TAU,r=Math.sqrt(R())*21,x=Math.cos(a)*r,z=Math.sin(a)*r;if(r>1.7)g.place(makeGrass(i%5),x,f(x,z),z,a,1.5)}
-    for(let i=0;i<120;i++){const a=R()*TAU,r=1.9+R()*R()*15,x=Math.cos(a)*r,z=Math.sin(a)*r;g.place(makeFlower([0,1,4,11][i%4],i%2+1).hi,x,f(x,z),z,a,1.05)}g.place(makeRound(5),4.6,f(4.6,2)-.1,2,1,1.15);
+    for(let i=0;i<120;i++){const a=R()*TAU,r=1.9+R()*R()*15,x=Math.cos(a)*r,z=Math.sin(a)*r;g.place(makeFlower([0,1,4,11][i%4],i%2+1)[r<8?'hi':'lo'],x,f(x,z),z,a,1.05)}g.place(makeRound(5),4.6,f(4.6,2)-.1,2,1,1.15);
     PL.hill={id:'hill',mesh:still(g),hills:1,music:'still',wind:.4,spawn:[3.4,5.2,-.62],exit:null,floor:f,limit:(x,z)=>{const r=Math.hypot(x,z);return r>12?[x*12/r,z*12/r]:[x,z]},cols:[[4.6,2,.5]],lamps:[],sits:[],T:()=>.565,env(E){E.over=0;E.fogD=.006}}}
 
   /* ---------- the unfinished garden ---------- */

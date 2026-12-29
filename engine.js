@@ -429,12 +429,14 @@ function program(gl,vs,fs){
   return{p,u};
 }
 function buffer(gl,data,usage=gl.STATIC_DRAW,target=gl.ARRAY_BUFFER){const b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,data,usage);return b}
-function mesh(gl,g){return{count:g.p.length/3,b:[g.p,g.n,g.c,g.m].map(a=>buffer(gl,new Float32Array(a)))}}
+function mesh(gl,g){if(g.ix){gl.bindVertexArray(null);return{count:g.ix.length,b:g.v.map(a=>buffer(gl,a)),ix:buffer(gl,g.ix,gl.STATIC_DRAW,gl.ELEMENT_ARRAY_BUFFER)}}return{count:g.p.length/3,b:[g.p,g.n,g.c,g.m].map(a=>buffer(gl,new Float32Array(a)))}}
+function drawMany(gl,o){gl.bindVertexArray(o.vao);if(o.ix)gl.drawElementsInstanced(gl.TRIANGLES,o.count,gl.UNSIGNED_SHORT,0,o.n);else gl.drawArraysInstanced(gl.TRIANGLES,0,o.count,o.n)}
 /* a mesh drawn many times: each instance is x,y,z,turn, r,g,b,scale */
 function instanced(gl,m,ib,n){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   m.b.forEach((b,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)});
   gl.bindBuffer(gl.ARRAY_BUFFER,ib);
   for(const[loc,off]of[[4,0],[5,16]]){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,4,gl.FLOAT,false,32,off);gl.vertexAttribDivisor(loc,1)}
-  gl.bindVertexArray(null);return{vao,count:m.count,n};
+  if(m.ix)gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ix);
+  gl.bindVertexArray(null);return{vao,count:m.count,n,ix:!!m.ix};
 }

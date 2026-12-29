@@ -88,19 +88,13 @@ for(let v=0;v<3;v++){model('g'+v,makeGrass(v+3),null,'grass');model('p'+v,makePe
     for(let t=0;t<len;t+=.55){const s=R()<.5?-1:1,off=s*(w/2+(R()-.6)*.25),x=lerp(a[0],b[0],t/len)+n[0]*off,z=lerp(a[1],b[1],t/len)+n[1]*off;
       if(Math.hypot(x,z)>14&&pathDist(x,z)>-.3)put('p'+(R()*3|0),x,0,z,R()*TAU,[1,1,1],.8+R()*.6)}}}
 /* trees */
-for(let v=0;v<2;v++){model('cherry'+v,makeCherry(v+4),makeCherry(v+4,true),'tree');model('round'+v,makeRound(v+2),makeRound(v+2,true),'tree');model('bush'+v,makeBush(v+6),null,'tree')}
+for(let v=0;v<2;v++){model('cherry'+v,makeCherry(v+4),makeCherry(v+4,true),'tree');model('round'+v,makeRound(v+2),makeRound(v+2,true),'tree');model('bush'+v,makeBush(v+6),makeBush(v+6,true),'tree')}
 model('pine0',makePine(1),null,'tree');model('willow0',makeWillow(3),makeWillow(3,true),'tree');
-{const far=(cols,pine)=>{const g=new Geo();g.cyl(0,0,0,.22,.14,1.4,5,BARK2,false);if(pine){for(let i=0;i<3;i++)g.cyl(0,.8+i*.85,0,1.3-i*.3,.02,1.3,7,mixc(cols[1],cols[0],i/3),false)}
-    else{g.blob([0,2.5,0],1.45,1.25,1.45,cols[0],cols[1],1,.2,3);g.blob([.7,2,.3],.8,.7,.8,cols[0],cols[1],0,.15,5)}return g};
-  model('Fround',far([hex('#86bc58'),hex('#3c7744')]),null,'far');model('Fpine',far([hex('#5f9a68'),hex('#2b5a48')],true),null,'far');model('Fcherry',far([hex('#ffd0de'),hex('#e08cab')]),null,'far')}
+for(const k of['round','pine','cherry'])model('F'+k,plant('F'+k),null,'far');
 {const R=rng(21);for(const t of TREES){const key=t.far?'F'+t.kind:t.kind==='pine'?'pine0':t.kind==='willow'?'willow0':t.kind+(R()*2|0);put(key,t.x,t.y,t.z,t.rot,[1,1,1],t.s)}}
 /* hanging wisteria */
 const picks=flowers.map(f=>({id:f.id,x:f.x,y:f.y,z:f.z,s:f.s}));
-{const make=(seed,lo)=>{const R=rng(seed),g=new Geo();g.sway=p=>clamp(-p[1],0,1.2)*.9;const cols=['#a98ce6','#c3a9f4','#8b6cd0','#ded0ff','#9a7ada'].map(hex);
-    const n=lo?12:74;for(let k=0;k<n;k++){const t=k/n,r=.17*(1-t*.82),a=k*2.4,p=[Math.cos(a)*r*R(),-t*.95-.06,Math.sin(a)*r*R()],s=(lo?.11:.052)*(1-t*.55),c=cols[(R()*3+(t>.7?0:t<.25?2:1))|0];
-      if(lo)g.tri(add(p,[-s,0,0]),add(p,[s,0,0]),add(p,[0,-s*2,0]),c);else radial(g,p,norm([Math.cos(a),.2,Math.sin(a)]),4,s,s*.66,s*.4,c,mixc(c,WHITE,.35),false,a)}
-    if(!lo)for(let k=0;k<6;k++)leaf(g,[0,0,0],k*TAU/6,-R()*.4,.24,.07,pick([G1,G2],R),-.4);return g};
-  for(let v=0;v<2;v++)model('w'+v,make(v+2),make(v+2,true),'flower');
+{for(let v=0;v<2;v++)model('w'+v,plant('w0',v),plant('w0L',v),'flower');
   const R=rng(61);for(let d=202;d<=250;d+=1.15)for(let k=0;k<6;k++){const a=(d+R()*1.1)*Math.PI/180,r=32.2+(k+R())*.6,x=Math.cos(a)*r,z=Math.sin(a)*r,y=3.22+R()*.14,s=.75+R()*.75;
     if(k===0||k===5){}else if(s>1.25)continue;put('w'+(R()*2|0),x,y,z,R()*TAU,[1,1,1],s);if(k===2||k===4)picks.push({id:14,x,y:y-2.6-.4,z,s:1})}}
 for(const t of TREES)if(t.kind==='cherry'&&!t.far)picks.push({id:7,x:t.x,y:t.y,z:t.z,s:t.s});
@@ -133,7 +127,7 @@ const sunDir=norm([-.42,.74,.52]);
 const shadowVP=M.mul(M.ortho(-78,78,-78,78,10,230),M.look(mul(sunDir,110),mul(sunDir,-1)));
 {const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shadowTex,0);gl.drawBuffers([gl.NONE]);
   gl.viewport(0,0,SM,SM);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);const d=prog.depth;gl.useProgram(d.p);gl.uniformMatrix4fv(d.u.uVP,false,shadowVP);
-  const draw=o=>{gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.count,o.n)};
+  const draw=o=>drawMany(gl,o);
   draw(staticMesh);for(const c of cells.values())for(const it of c.items){draw(it.lo||it.hi)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fb)}
 /* a second, much finer shadow picture around the visitor; redrawn after a few steps */
@@ -142,7 +136,7 @@ gl.bindFramebuffer(gl.FRAMEBUFFER,nearSh.fb);gl.framebufferTexture2D(gl.FRAMEBUF
 function nearShadow(){const fx=P.x+Math.sin(P.yaw)*7,fz=P.z-Math.cos(P.yaw)*7;if(Math.hypot(fx-nearSh.x,fz-nearSh.z)<7)return;nearSh.x=fx;nearSh.z=fz;
   nearSh.vp=M.mul(M.ortho(-NEAR,NEAR,-NEAR,NEAR,1,100),M.look([fx+sunDir[0]*50,sunDir[1]*50,fz+sunDir[2]*50],mul(sunDir,-1)));
   const was=gl.getParameter(gl.FRAMEBUFFER_BINDING);gl.bindFramebuffer(gl.FRAMEBUFFER,nearSh.fb);gl.viewport(0,0,SN,SN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(prog.depth.p);gl.uniformMatrix4fv(prog.depth.u.uVP,false,nearSh.vp);
-  const one=o=>{gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.count,o.n)};one(staticMesh);
+  const one=o=>drawMany(gl,o);one(staticMesh);
   for(const c of cells.values()){const d=Math.hypot(c.x-fx,c.z-fz);if(d>46)continue;for(const it of c.items)if(it.kind!=='dab')one(it.lo||it.hi);if(d<34)for(const s of c.subs)for(const it of s.items)if(it.kind==='flower')one(it.lo)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,was)}
 
@@ -372,12 +366,12 @@ function draw(dt){
   const setup=(vp,eye,clip)=>{lights(prog.world,vp,eye);gl.uniform1i(U.uNoise,2);gl.uniform1i(U.uPbr,12);gl.uniform1f(U.uClip,clip);gl.uniform1f(U.uWet,place?0:garden.W.wet||0);gl.uniform1f(U.uLeaf,0);surf(0);gl.uniform1f(U.uTime,time);gl.uniform1f(U.uFlap,0);gl.uniform1f(U.uSpin,0);gl.uniform2f(U.uFade,0,0)};
   /* mirror water: the pond in the garden, the lake at the tea house and the sea */
   if(gfx.tier>0&&(place?place.sea:Math.hypot(P.x,P.z)<46)&&P.y>0){const y=place?0:-.13,S=new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,2*y,0,1]),V=M.mul(VP,S),eye=[e[0],2*y-e[1],e[2]],pl=planes(V);
-    if(place||planes(VP).every(q=>q[1]*y+q[3]>-14)){mirY=y;const was=gl.getParameter(gl.FRAMEBUFFER_BINDING),k=(gfx.tier>1?.5:.34)*Math.min(1,1100/Math.max(cv.width,cv.height)),done=gfx.mirror(cv.width*k,cv.height*k),draw_=o=>{gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.count,o.n)};setup(V,eye,y);
+    if(place||planes(VP).every(q=>q[1]*y+q[3]>-14)){mirY=y;const was=gl.getParameter(gl.FRAMEBUFFER_BINDING),k=(gfx.tier>1?.5:.34)*Math.min(1,1100/Math.max(cv.width,cv.height)),done=gfx.mirror(cv.width*k,cv.height*k),draw_=o=>drawMany(gl,o);setup(V,eye,y);
       if(place){draw_(place.mesh)}else{draw_(staticMesh);gl.uniform1f(U.uLeaf,1);for(const c of cells.values()){const d=Math.hypot(c.x,c.z);if(d>(gfx.tier>1?58:40)||!pl.every(q=>q[0]*c.x+q[1]*2+q[2]*c.z+q[3]>-13.5))continue;for(const it of c.items)if(it.kind==='tree'||it.kind==='dab'&&d<34)draw_(it.lo||it.hi)}gl.uniform1f(U.uLeaf,0);garden.draw(draw_);for(const h of[mum,ducklings])draw_(h.o)}
       const who=(place?secrets.crew():friends.visible()).filter(f=>place||Math.hypot(f.x,f.z)<24),F=rig.prog.u;lights(rig.prog,V,eye);gl.uniform1i(F.uFace,3);gl.uniform1i(F.uCloth,4);gl.uniform1f(F.uTime,time);gl.uniform1f(F.uInk,1);gl.uniform1f(F.uFogK,1);gl.uniform1f(F.uGhost,1);gl.uniform1f(F.uMode,0);rig.draw(who,0,F);if(!place)rig.draw(extras.things().filter(t=>t.low),0,F);
       done();gl.bindFramebuffer(gl.FRAMEBUFFER,was);gl.viewport(0,0,cv.width,cv.height)}}
   setup(VP,e,-99);gl.uniform1i(U.uNoise,2);gl.uniform1f(U.uTime,time);gl.uniform1f(U.uFlap,0);gl.uniform1f(U.uSpin,0);gl.uniform2f(U.uFade,0,0);
-  const one_=o=>{gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.count,o.n)};
+  const one_=o=>drawMany(gl,o);
   if(place){surf(1);one_(place.mesh);surf(0);if(place.worldDraw)place.worldDraw(one_)}else{
   surf(1);one_(staticMesh);surf(0);gl.uniform1f(U.uSpin,.55);one_(blades);gl.uniform1f(U.uSpin,0);garden.draw(one_);
   /* cells in view, nearest first */
