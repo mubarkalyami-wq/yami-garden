@@ -32,7 +32,7 @@ const LIST=[
   hello:'Classy mode: ON. ✨ You just walked in at a perfect angle. 9 out of 10. I kept a point so you have something to dream about.',chips:['📸 Group photo','What gets a 10?','Rate my walk'],games:['pose','rps'],
   lines:['That bee has had three close-ups today. Diva.','I work with butterflies. They are never on time.','Chin up. Shoulders down. Now think about soup. Perfect. 📸','The duck gave me a 6 out of 10. I am still processing it.','People ask if I’ve been to Montreal. The sweater has. We keep separate calendars.','I planted all this. Mostly by accident. Then on purpose.']}
 ];
-let names={};try{names=JSON.parse(localStorage.getItem('flower-stroll-names')||'{}')||{};if(!localStorage.getItem('flower-stroll-yami')){delete names.cam;localStorage.setItem('flower-stroll-names',JSON.stringify(names));localStorage.setItem('flower-stroll-yami','1')}}catch(e){}
+let names={};try{names=JSON.parse(SAVE.get('flower-stroll-names')||'{}')||{};if(!SAVE.get('flower-stroll-yami')){delete names.cam;SAVE.set('flower-stroll-names',JSON.stringify(names));SAVE.set('flower-stroll-yami','1')}}catch(e){}
 const by={};
 LIST.forEach((f,i)=>{Object.assign(f,RIG.rigs[f.id],{name:names[f.id]||f.name,i,x:f.home[0],z:f.home[1],y:0,floor:0,rot:0,seed:i*1.93+.4,pose:'idle',path:null,pi:0,run:false,act:null,emote:null,order:null,follow:false,talkT:0,log:[],tired:0,pace:rnd(.92,1.1),h:RIG.rigs[f.id].rig.h});by[f.id]=f;
   const b=document.createElement('div');b.className='pal';b.style.setProperty('--c',f.col);b.innerHTML='<div class="bub" hidden></div><button class="nametag"></button>';f.el=b;f.bub=b.firstChild;f.tag=b.lastChild;f.tag.onclick=()=>open(f);$('names').appendChild(b)});
@@ -260,7 +260,7 @@ const onEnter=(id,fn)=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&
 const sayIt=()=>{if(busy)return;const t=$('msg').value;$('msg').value='';send(t,false)};
 $('send').onclick=sayIt;$('send').addEventListener('pointerdown',e=>e.preventDefault());onEnter('msg',sayIt);$('chatx').onclick=close;
 $('who').onclick=()=>{$('who').hidden=true;$('rename').hidden=false;$('newname').value=chat.name;$('newname').focus();$('newname').select()};
-const renameIt=()=>{const v=$('newname').value.trim().slice(0,20);if(v&&chat){chat.name=v;names[chat.id]=v;try{localStorage.setItem('flower-stroll-names',JSON.stringify(names))}catch(_){}}header()};
+const renameIt=()=>{const v=$('newname').value.trim().slice(0,20);if(v&&chat){chat.name=v;names[chat.id]=v;try{SAVE.set('flower-stroll-names',JSON.stringify(names))}catch(_){}}header()};
 $('renameok').onclick=renameIt;onEnter('newname',renameIt);
 if(window.visualViewport){const fit=()=>{const gap=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop),c=$('chat');c.style.bottom=gap+'px';c.style.height=gap>120?Math.round(visualViewport.height*.6)+'px':''};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 

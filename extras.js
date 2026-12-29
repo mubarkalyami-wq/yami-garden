@@ -19,10 +19,12 @@ POSE.sip=(j,t,f)=>{POSE.ground(j,t,f);const k=f.sipK||0;j.Rf=lerp(.5,f.kid?1.12:
 
 function makeExtras(A){
   const{P,RIG,F,G}=A,gl=A.gl,$=i=>document.getElementById(i),c=hex,any=a=>a[Math.random()*a.length|0],INK=[.16,.08,.09],dk=(a,t=.2)=>mixc(a,INK,t),KEY='yamis-garden-corners';
-  let X={};try{X=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}if(typeof X!=='object'||Array.isArray(X))X={};
+  let X={};try{X=JSON.parse(SAVE.get(KEY)||'{}')||{}}catch(e){}if(typeof X!=='object'||Array.isArray(X))X={};
   const obj=(k,d)=>{if(!X[k]||typeof X[k]!=='object'||Array.isArray(X[k])!==Array.isArray(d))X[k]=d};obj('fav',{});obj('dress',{});obj('days',{});obj('dates',[]);
-  let st=0;const write=()=>{clearTimeout(st);st=0;try{localStorage.setItem(KEY,JSON.stringify(X))}catch(e){A.toast('This phone is out of room, so the newest changes may not be kept.')}},save=()=>{if(!st)st=setTimeout(write,400)};addEventListener('pagehide',()=>{if(st)write()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&st)write()});
-  const el=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x!==undefined)e.textContent=x;return e},btn=(x,f,k)=>{const b=el('button',k,x);b.type='button';b.onclick=f;return b},hideAll=()=>{for(const i of['map','journal','fsheet','msheet','album','almanac','more','days','card'])$(i).hidden=true};
+  X.dates=X.dates.filter(q=>q&&typeof q.n==='string'&&q.m>=1&&q.m<=12&&q.d>=1&&q.d<=31).map(q=>({n:q.n.slice(0,24),m:+q.m,d:+q.d,k:q.k==='other'?'other':'birthday',msg:typeof q.msg==='string'?q.msg.slice(0,220):''})).slice(0,40);
+  for(const k in X.dress)if(!X.dress[k]||typeof X.dress[k]!=='object')delete X.dress[k];if(typeof X.me!=='string')X.me='';if(typeof X.theme!=='string')X.theme='auto';
+  let st=0;const write=()=>{clearTimeout(st);st=0;try{SAVE.set(KEY,JSON.stringify(X))}catch(e){A.toast('This phone is out of room, so the newest changes may not be kept.')}},save=()=>{if(!st)st=setTimeout(write,400)};addEventListener('pagehide',()=>{if(st)write()});SAVE.hooks.push(write);if(!X.me&&SAVE.me.name)X.me=SAVE.me.name;document.addEventListener('visibilitychange',()=>{if(document.hidden&&st)write()});
+  const el=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x!==undefined)e.textContent=x;return e},btn=(x,f,k)=>{const b=el('button',k,x);b.type='button';b.onclick=f;return b},hideAll=()=>{for(const i of['map','journal','fsheet','msheet','album','almanac','more','days','card','who_'])$(i).hidden=true};
   let time=0,E={night:0};
   /* one model, many copies */
   const stamps=(build,n)=>{const m=RIG.item(build);return Array.from({length:n},()=>{const o={vao:m.vao,count:m.count,B:new Float32Array(BONES*16),floor:0,on:false,put(...q){o.B.set(mm(...q),0);o.on=true},hide(){o.on=false}};return o})};
@@ -205,6 +207,7 @@ function makeExtras(A){
   /* ---------- the menu that leads everywhere ---------- */
   const near=(x,z,yaw)=>()=>{hideAll();A.goTo(x,z,yaw)};
   const MENU=[['🍵','Tea house','Pour for a friend',toTea],['🧱','Brick corner','Build anything',()=>{hideAll();if(!A.busy()||bricks.on)goBuild()}],['🚣','Rowing boat','Out on the pond',board],['👗','Dress up','Colours and hats',()=>openDress()],['🎁','Today’s surprise','A new one every day',hint],['🎂','Special days','Birthdays, Ramadan, Eid',()=>{hideAll();daysUI();$('days').hidden=false}],['💌','Postcards','Write on a photo',()=>{hideAll();if(A.store.photos.some(p=>p.kind!=='mem')){A.photo.openAlbum();A.toast('Pick a photo, then tap 💌 Postcard.')}else{A.photo.mode(true);A.toast('Take a photo first, then tap 💌 Postcard.')}}]];
+  MENU.push(['👋','Who’s playing?','Names and save files',()=>{hideAll();SAVE.open()}]);
   for(const[i,n,s,f]of MENU){const b=btn('',f,'tile');b.append(el('span','ti',i),el('b','',n),el('small','',s));$('mgrid').append(b)}
   $('moreb').onclick=()=>{const v=$('more').hidden;hideAll();$('more').hidden=!v};$('closemore').onclick=()=>$('more').hidden=true;
   for(const[n,f]of[['🍵 Tea house',near(TEADOOR[0]*.96,TEADOOR[1]*.96,Math.atan2(TEADOOR[0]-NOOK.tea[0],NOOK.tea[1]-TEADOOR[1]))],['🧱 Brick corner',near(NOOK.bricks[0]-3.1,NOOK.bricks[1]+2.4,Math.atan2(3.1,2.4))],['🚣 The dock',near(NOOK.dock[0]*1.2,NOOK.dock[1]*1.2,Math.atan2(-NOOK.dock[0],NOOK.dock[1]))],['👗 Dressing corner',near(NOOK.ward[0]+2.9,NOOK.ward[1],-Math.PI/2)]])$('places').append(btn(n,f));

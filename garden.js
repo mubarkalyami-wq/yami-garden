@@ -8,12 +8,15 @@ function makeStore(){
   function take(o){if(!o||typeof o!=='object')return;const newer=(o.t||0)>(S.t||0),keep=JSON.parse(JSON.stringify(S));if(newer)for(const k in S)if(o[k]!==undefined)S[k]=o[k];
     S.secrets={...(o.secrets||{}),...keep.secrets};S.notes={...(o.notes||{}),...keep.notes};for(const k of ARR)S[k]=[...new Set([...(keep[k]||[]),...(o[k]||[])])];for(const k of YES)S[k]=!!(keep[k]||o[k]);
     for(const k of['play','bro','over','day'])S[k]=Math.max(keep[k]||0,o[k]||0);S.first=keep.first||o.first||null}
-  try{take(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}try{photos=JSON.parse(localStorage.getItem(PK)||'[]')||[]}catch(e){}
-  const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-  function localPhotos(){let n=16;while(n>0){try{const keep=photos.filter(p=>p.kind!=='shot').concat(photos.filter(p=>p.kind==='shot').slice(-n));if(n>1&&keep.reduce((a,p)=>a+p.url.length,0)>3.2e6){n-=1;continue}localStorage.setItem(PK,JSON.stringify(keep));return}catch(e){n-=4}}}
+  try{take(JSON.parse(SAVE.get(KEY)||'null'))}catch(e){}try{photos=JSON.parse(SAVE.get(PK)||'[]')||[]}catch(e){}
+  const local=()=>{try{SAVE.set(KEY,JSON.stringify(S))}catch(e){}};
+  /* photos go to the browser's bigger drawer; the old small one is only a fallback */
+  let drawer=null;SAVE.loadPhotos().then(async a=>{drawer=!!a;if(!a)return;const old=SAVE.get(PK);photos=a.filter(p=>!photos.some(q=>q.id===p.id)).concat(photos).sort((p,q)=>p.t-q.t);if(old!==null&&await SAVE.savePhotos(photos))SAVE.del(PK);else if(old===null&&photos.length>a.length)SAVE.savePhotos(photos);heard.forEach(f=>f())});
+  function localPhotos(){if(drawer===null)return;if(drawer){SAVE.savePhotos(photos).then(ok=>{if(!ok)smallPhotos()});return}smallPhotos()}
+  function smallPhotos(){let n=16;while(n>0){try{const keep=photos.filter(p=>p.kind!=='shot').concat(photos.filter(p=>p.kind==='shot').slice(-n));if(n>1&&keep.reduce((a,p)=>a+p.url.length,0)>3.2e6){n-=1;continue}SAVE.set(PK,JSON.stringify(keep));return}catch(e){n-=4}}}
   function save(){S.t=Date.now();clearTimeout(timer);timer=setTimeout(()=>{local();if(canWrite&&doc)doc.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},900)}
   /* the private copy that follows the player to other devices; nothing is written until it has been read */
-  (async()=>{try{const[user,db]=await Promise.all([window.claude?.use?.('user'),window.claude?.use?.('db')]);if(!user||!db)return;const id=await user.id();if(!id)return;doc=db.doc('data/users/'+id+'/garden');col=db.collection('data/users/'+id+'/lists/photos');
+  if(SAVE.id==='main')(async()=>{try{const[user,db]=await Promise.all([window.claude?.use?.('user'),window.claude?.use?.('db')]);if(!user||!db)return;const id=await user.id();if(!id)return;doc=db.doc('data/users/'+id+'/garden');col=db.collection('data/users/'+id+'/lists/photos');
       const s=await doc.get();if(s.metadata?.fromCache&&!s.exists)return;if(s.exists)take(s.data());canWrite=true;
       const q=await col.get(),have=new Set(photos.map(p=>p.id));for(const d of q.docs){const p=d.data();if(p&&p.url&&/^data:image\/jpeg/.test(p.url)&&!have.has(p.id))photos.push({...p})}photos.sort((a,b)=>a.t-b.t);
       for(const p of photos)if(!q.docs.some(d=>d.data()?.id===p.id))put(p);save();heard.forEach(f=>f())}catch(e){}})();
@@ -21,7 +24,7 @@ function makeStore(){
   function shrink(url,w,q=.8){return new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');const k=w/Math.max(i.width,i.height);c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.onerror=()=>ok(null);i.src=url})}
   async function addPhoto(url,o){let u;if(o.kind==='mem')u=await shrink(url,320,.72);else for(const[w,q]of[[1200,.86],[1080,.82],[900,.8],[640,.8]]){u=await shrink(url,w,q);if(!u||u.length<236000)break}if(!u)return null;const p={id:o.id||'p'+Date.now().toString(36)+(Math.random()*99|0),t:Date.now(),kind:'shot',cap:'',sub:'',...o,url:u};
     const old=photos.findIndex(q=>q.id===p.id);if(old>=0)photos.splice(old,1);photos.push(p);const shots=photos.filter(q=>q.kind==='shot');if(shots.length>40){const x=shots[0];photos.splice(photos.indexOf(x),1);if(canWrite&&col)db_doc(x.id).delete().catch(()=>{})}localPhotos();put(p);return p}
-  addEventListener('pagehide',()=>{S.lastSeen=Date.now();local()});
+  addEventListener('pagehide',()=>{S.lastSeen=Date.now();local()});SAVE.hooks.push(()=>{S.lastSeen=Date.now();local()});
   return{S,save,addPhoto,get photos(){return photos},photo:id=>photos.find(p=>p.id===id),onSync:f=>heard.push(f)}
 }
 

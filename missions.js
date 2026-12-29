@@ -74,7 +74,7 @@ function makeCamera(A){
 
 function makeMissions(A){
   const{P,F,RIG,nav,T}=A,$=i=>document.getElementById(i),any=a=>a[Math.random()*a.length|0],by=F.by,near=(x,z,r)=>Math.hypot(P.x-x,P.z-z)<r&&P.y<6;
-  let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('flower-stroll-missions')||'[]'))}catch(e){}
+  let done=new Set();try{done=new Set(JSON.parse(SAVE.get('flower-stroll-missions')||'[]'))}catch(e){}
   let cur=null,time=0,shown='';const sky=[],works=[];
   const spin=(it,i,x,y,z,s=1)=>it.put(i,T3(x,y+Math.sin(time*2+i)*.08,z),RY(time*1.4+i),SC(s));
   const action=(label,fn)=>A.act('m',fn?label:null,fn,6);
@@ -142,7 +142,7 @@ function makeMissions(A){
   function count(){$('mcount').textContent=`⭐ ${done.size} / 9`}
   function begin(id){if(cur)stop();const m=get(id);if(id==='fest'&&!ready()){A.toast('Finish the other eight missions first!');return}A.setTour(false);cur={...m,mark:null};if(m.by){const f=by[m.by];F.leaveSpot(f);f.order=null;f.path=null;if(Math.hypot(f.x-P.x,f.z-P.z)>24)F.keepOut(f,P.x+Math.sin(P.yaw)*3,P.z-Math.cos(P.yaw)*3)}cur.start(cur);A.note(4)}
   function stop(){if(!cur)return;const m=cur;cur=null;m.end(m);if(done.has(m.id)&&m.keep)m.keep();$('quest').hidden=true;$('mark').hidden=true;shown='';action()}
-  function finish(m,wait=900){if(cur!==m)return;const first=!done.has(m.id);done.add(m.id);try{localStorage.setItem('flower-stroll-missions',JSON.stringify([...done]))}catch(e){}stop();if(m.keep)m.keep();count();A.fanfare();A.burst(P.x+Math.sin(P.yaw)*2,P.y+.2,P.z-Math.cos(P.yaw)*2,null,70,3);
+  function finish(m,wait=900){if(cur!==m)return;const first=!done.has(m.id);done.add(m.id);try{SAVE.set('flower-stroll-missions',JSON.stringify([...done]))}catch(e){}stop();if(m.keep)m.keep();count();A.fanfare();A.burst(P.x+Math.sin(P.yaw)*2,P.y+.2,P.z-Math.cos(P.yaw)*2,null,70,3);
     for(const f of F.list)if(f.far<16&&!f.act?.slid&&!f.order)F.emote(f,any(['jump','clap','dance']),3.4,2);if(m.by)F.say(by[m.by],any(['YES! We did it!','Woohoo!','Best team EVER!']),3);
     setTimeout(()=>{$('dicon').textContent=m.icon;$('dtitle').textContent=m.title;$('dtext').textContent=m.win;$('dgift').textContent='🎁 '+m.reward;$('dnext').textContent=ready()&&!done.has('fest')?'🎆 All eight done! The garden festival is ready in your missions.':'';$('mdone').hidden=false},wait)}
   $('dok').onclick=()=>$('mdone').hidden=true;

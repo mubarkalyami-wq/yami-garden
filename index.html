@@ -85,8 +85,10 @@ button:disabled{opacity:.6;cursor:wait}
 <div id="start">
   <h1>Yami Garden</h1>
   <p>A whole garden to wander with your friends. Chat, plant things, take photos, finish nine little missions, build with bricks, stop for tea. The rest you can find yourself.</p>
+  <p id="whot"></p><div class="strip" id="wchips"></div>
   <button id="enter" disabled>Growing the garden…</button>
   <small id="note">Walk with your left thumb, drag to look, tap a flower to learn its name. Sound on!</small>
+  <button id="wmore">💾 Keep or move a garden</button>
 </div>
 
 <style>
@@ -319,6 +321,19 @@ select,textarea{font:400 16px var(--body);color:var(--ink);background:#fff;borde
 #build .row{gap:5px}#build>.row button{padding:5px 9px}
 @media(max-height:640px){#tools{gap:4px}#tools button{height:41px;font-size:11px}#tools button span{font-size:15px}}
 </style>
+<style>
+#whot{font-size:13px;margin-bottom:5px!important}#wchips{margin-bottom:11px}#wchips>*:first-child{margin-left:auto}#wchips>*:last-child{margin-right:auto}
+#wmore{background:none;border:0;box-shadow:none;font-size:13px;min-height:40px;margin-top:4px;padding:4px 12px;text-decoration:underline;color:var(--ink)}
+#who_{z-index:204}#who_ h3{font:600 15px var(--body);margin:16px 0 4px}#who_ .sm{font-size:13px;color:#5c6b52;margin-bottom:8px}
+#wlist{margin-top:8px}.xrow.now{border-color:var(--leaf);background:#eef6dc}#who_ .go{background:var(--leaf);border-color:#2f6238;color:#fff}
+#wsay{background:#fff0b8;border:1.5px solid #c8922a;border-radius:14px;padding:8px 12px;font-size:14px;margin:8px 0;overflow-wrap:anywhere}
+#wform,#wfound{border:2px solid var(--edge);border-radius:18px;padding:12px;background:#fffdf4;display:grid;gap:8px;margin:8px 0}#wform[hidden],#wfound[hidden]{display:none}#wfound span{font-size:13px}
+#wfound span{display:block}.xrow b{text-align:left}#start{max-height:calc(100% - 32px);overflow:auto}@media(max-height:560px){#start{padding:12px}#start p:not(#whot),#note{display:none!important}}
+#wfaces button{width:44px;padding:0;font-size:21px}#wfaces{flex-wrap:wrap}#wname{width:100%}
+</style>
+<div id="who_" class="sheet" hidden><h2>Who’s playing?</h2><p class="sm">Everyone gets their own flowers, missions, photos, bricks and outfits. Names have no password.</p><p id="wsay" role="status" hidden></p><div id="wlist"></div><button id="wnew">＋ Someone new</button>
+  <form id="wform" hidden><b id="wt"></b><input id="wname" maxlength="16" placeholder="Name" aria-label="Name" autocomplete="off" dir="auto"><div class="strip" id="wfaces"></div><div class="row"><button id="wok" class="go"></button><button type="button" id="wcancel">Never mind</button></div></form>
+  <h3>Save file</h3><p class="sm">A copy of the garden you’re playing now. Send it to another phone, or keep it as a backup. It holds your photos and messages, so only share it with people you trust. It doesn’t update by itself.</p><div id="wfound" hidden></div><div class="row"><button id="wkeep">💾 Keep my garden</button><button id="wbring">📂 Bring a garden back</button></div><p class="sm" id="wkept" style="margin-top:7px"></p><input id="wfile" type="file" accept=".txt,.json,text/plain,application/json" hidden><button id="wclose">Close</button></div>
 <div id="garrow" hidden></div>
 <div id="build" class="trayb" hidden><p id="bn" role="status"></p><div class="strip" id="bcols"></div><div class="strip" id="bshapes"></div><div class="row"><button id="bturn">Turn</button><button id="brub">Take off</button><button id="bundo">Undo</button><button id="bphoto" aria-label="Photo">📷</button><button id="bopt">Ideas</button><button id="bdone" class="go">Done</button></div>
   <div id="bmore" hidden><b>Start from something</b><div class="strip" id="bready"></div><b>Your three boards</b><div class="row"><span id="bslots" style="display:contents"></span><button id="bclear">🧹 Clear this board</button></div></div></div>
@@ -336,6 +351,7 @@ select,textarea{font:400 16px var(--body);color:var(--ink);background:#fff;borde
 <div id="journal" class="sheet" hidden><h2>Flower journal</h2><ul id="list"></ul><h3 id="momn">Little moments</h3><ul id="moms"></ul><button id="close">Back to the garden</button></div>
 <div id="map" class="sheet" hidden><h2>Where to?</h2><canvas id="big" width="640" height="640"></canvas><div id="places"></div><button id="closemap">Stay here</button></div>
 
+<script src="saves.js"></script>
 <script src="engine.js"></script>
 <script src="models.js"></script>
 <script src="world.js"></script>

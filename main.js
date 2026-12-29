@@ -6,7 +6,7 @@ const fail=m=>{$('enter').textContent='3D is not available';$('note').textConten
 if(!gl){fail('This device or browser cannot draw 3D (WebGL 2). Try updating it or opening the garden on another one.');return}
 
 /* ---------- saved things ---------- */
-let found=new Set();try{found=new Set(JSON.parse(localStorage.getItem('flower-stroll-found')||'[]'))}catch(e){}
+let found=new Set();try{found=new Set(JSON.parse(SAVE.get('flower-stroll-found')||'[]'))}catch(e){}
 const P={x:0,z:62,y:1.65,yaw:0,pitch:.02};
 let place=null,sitting=null,cine=null,speed=0,lastInput=performance.now(),lastP=[0,62];
 let T=.04,target=null,entered=false,flying=false,tour=false,tourS=0,time=0;
@@ -214,7 +214,7 @@ function tap(sx,sy){
   let best,score=1e9;for(const p of picks){const s=p.s,c=[p.x,p.y+PH[p.id]*s,p.z],v=sub(c,cam.e),t=dot(v,d);if(t<.3||t>30)continue;const off=Math.hypot(...sub(v,mul(d,t)));if(off<PR[p.id]*s+t*.012){const q=t+off*2.5;if(q<score){score=q;best={p,c}}}}
   const tag=$('tag');if(!best){tag.hidden=true;return}
   const id=best.p.id,[name,meaning]=SPECIES[id],fresh=!found.has(id);found.add(id);journal();
-  try{localStorage.setItem('flower-stroll-found',JSON.stringify([...found]))}catch(e){}
+  try{SAVE.set('flower-stroll-found',JSON.stringify([...found]))}catch(e){}
   tag.innerHTML=`<b>${name}</b>stands for ${meaning}${fresh?'<br>✨ new in your journal':''}`;tag.hidden=false;
   const half=tag.offsetWidth/2+8;tag.style.left=clamp(sx,half,W-half)+'px';tag.style.top=clamp(sy-16,150,H-120)+'px';
   for(let i=0;i<26;i++)sparks.push({x:best.c[0],y:best.c[1],z:best.c[2],vx:(Math.random()-.5)*1.4,vy:Math.random()*1.5,vz:(Math.random()-.5)*1.4,life:1});
@@ -296,7 +296,7 @@ document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?
 
 /* ---------- buttons ---------- */
 function enter(){entered=true;show('start',false);show('hud',true)}
-$('enter').onclick=()=>{enter();setSound(true);toast('Everyone is here! Tap a friend to chat. ❗ means they have a mission for you.',5200)};
+$('enter').onclick=()=>{enter();setSound(true);toast((SAVE.me.name?`Hello, ${SAVE.me.name}! `:'')+'Everyone is here! Tap a friend to chat. ❗ means they have a mission for you.',5200)};
 $('tour').onclick=()=>{setTour(!tour);if(tour)toast('Sit back. Drag to look around.')};
 $('fly').onclick=()=>{setFly(!flying);if(flying){P.y=Math.max(P.y,floorAt()+4);toast('Flying! Hold ▲ or ▼, or look up and push forward')}};
 $('sound').onclick=()=>setSound(!(soundOn&&ac));
@@ -428,7 +428,7 @@ function leave(now){if(!place)return;const f=()=>{const id=place.id;place.depart
 $('leave').onclick=()=>leave();
 /* rain on the windscreen */
 const gx=$('glass').getContext('2d'),beads=[];function glass(k,t){const c=$('glass');if(k<.02){if(!c.hidden)c.hidden=true;beads.length=0;return}if(c.hidden){c.hidden=false}const w=c.width=Math.round(W/2),h=c.height=Math.round(H/2);while(beads.length<90*k)beads.push([Math.random()*w,Math.random()*h*.62,1+Math.random()*2.6,0]);gx.clearRect(0,0,w,h);const wipe=(t*3.2)%TAU<.5;for(let i=beads.length-1;i>=0;i--){const b=beads[i];b[3]+=b[2]>2.6?.05:0;b[1]+=b[3];if(b[1]>h*.66||(wipe&&Math.random()<.2)){beads.splice(i,1);continue}gx.fillStyle='rgba(205,225,245,'+.34*k+')';gx.beginPath();gx.ellipse(b[0],b[1],b[2]*.8,b[2],0,0,TAU);gx.fill();gx.fillStyle='rgba(255,240,205,'+.55*k+')';gx.fillRect(b[0]-b[2]*.3,b[1]-b[2]*.4,1.2,1.2)}}
-const busy=()=>!entered||extras_open()||friends.chatting||photo.on||!!place||!!cine||api.moving||['map','journal','fsheet','msheet','album','almanac','book','paper','polaroid','mdone','more'].some(i=>!$(i).hidden);
+const busy=()=>!entered||extras_open()||friends.chatting||photo.on||!!place||!!cine||api.moving||['map','journal','fsheet','msheet','album','almanac','book','paper','polaroid','mdone','more','who_'].some(i=>!$(i).hidden);
 const filmTex=()=>FILM,extras_open=()=>!!api.extras?.open;
 const api={gl,P,store,act,herd,go,leave,fade,glass,busy,cineOff(){cine=null},get place(){return place},get cine(){return cine},set cine(v){cine=v},get sitting(){return sitting},stand(){sitting=null},sitAt(q){sitting={...q,t:0};P.pitch=clamp(P.pitch,-.2,.15)},idle:()=>(performance.now()-lastInput)/1000,speed:()=>speed,clock:()=>T,get riding(){return!!sitting?.row},moveKeys:()=>[fwd_,side_],labelVP:()=>lastVP,share_:null,hour:()=>T,setClock(v){T=v;target=null},hud:v=>show('hud',v),months:monthSheet,film(c){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,filmTex());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)},jump(x,z,yaw){setFly(false);sitting=null;P.x=x;P.z=z;P.yaw=yaw;P.pitch=0;move(0,0);P.y=floorAt()+1.65},ray(sx,sy){const ty=Math.tan(fovy*zoomK/2);return norm(add(cam.f,add(mul(cam.r,(sx/W*2-1)*ty*asp),mul(cam.u,(1-sy/H*2)*ty))))},picks:()=>picks,ring(x,z,ok){ringOn=x!==undefined&&!busy();if(!ringOn)return;api.C.ring.put(0,ok?mm(T3(x,.07,z),SC(1+.05*Math.sin(time*4))):SC(0));api.C.ring.put(1,ok?SC(0):T3(x,.07,z))},busyMission:()=>['lights','fest'].includes(missions.cur?.id),drip(x,y,z){for(let i=0;i<3;i++)sparks.push({x,y,z,vx:(Math.random()-.5)*.6,vy:.7+Math.random()*.6,vz:(Math.random()-.5)*.6,life:.6,g:4,c:[.85,.95,1],s:.05,t:3,f:1.2})},RIG:rig,R:rig,RIG:rig,nav,floorAt:(x,z)=>place?place.floor(x,z):floorOf(x,z),flying:()=>flying,fov:()=>fovy*zoomK,zoom:v=>zoomT=v,setTour,setFly,toast,babble,meow,purr,chime,sparkle,burst,toss,drop,firework,shutter,note,fanfare,tune,snapshot,goTo,entered:()=>entered,now:hour,zoneAt:(x,z)=>areaAt(x,z).n,
   party:v=>partyOn=v,beat:()=>(ac&&ac.state==='running'&&musicAt?ac.currentTime-musicAt:time)/(60/108),setTime:v=>target=v,duck:()=>[ducks[0].x,.2,ducks[0].z],duckTo:(x,z)=>duckGoal={x,z,t:time+9},bunnies:()=>buns};
