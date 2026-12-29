@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=i=>document.getElementById(i), cv=$('c');
-const gl=cv.getContext('webgl2',{antialias:true,stencil:true,powerPreference:'high-performance'});
+const gl=cv.getContext('webgl2',{antialias:false,stencil:false,depth:false,powerPreference:'high-performance'});
 const fail=m=>{$('enter').textContent='3D is not available';$('note').textContent=m};
 if(!gl){fail('This device or browser cannot draw 3D (WebGL 2). Try updating it or opening the garden on another one.');return}
 
@@ -38,7 +38,7 @@ tex(5,()=>{gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(
 const store=makeStore();
 const FILM=tex(6,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,640,360,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(640*360*4).fill(238));par(gl.TEXTURE_MIN_FILTER,gl.LINEAR);par(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);par(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)});
 const monthSheet=paintMonths();tex(7,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,monthSheet);par(gl.TEXTURE_MIN_FILTER,gl.LINEAR);par(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);par(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)});
-prog.card=program(gl,VS_CARD,FS_CARD);
+prog.card=program(gl,VS_CARD,FS_CARD);prog.tuft=program(gl,VS_TUFT,FS_TUFT());pbrTextures(gl,12);const gfx=makeGfx(gl);
 
 /* ---------- the statics first, so their colliders keep flowers out ---------- */
 const statics=buildStatics();cornersStatics(statics);
@@ -62,7 +62,12 @@ const water=(()=>{const d=[];const disc=(cx,cy,cz,r,rings,seg)=>{for(let i=0;i<r
 
 /* ---------- instanced things, grouped into cells ---------- */
 const one=buffer(gl,new Float32Array([0,0,0,0,1,1,1,1]));
-const staticMesh=instanced(gl,mesh(gl,statics),one,1);
+const staticMesh=instanced(gl,mesh(gl,materials(statics)),one,1);
+/* where the grass carpet may grow: 1 on open lawn, 0 on paths, floors and water */
+gfx.mask=tex(15,()=>{const N=272,px=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*136-68,z=(j+.5)/N*136-68,r=Math.hypot(x,z);if(r>64||r<14.2||pathDist(x,z)<.32||NOGRASS.some(q=>Math.hypot(x-q[0],z-q[1])<q[2]+.3)||x>6.4&&x<10.3&&z>44.4&&z<48.3)continue;px[j*N+i]=255}
+  /* nothing grows up through floors */
+  for(let i=0;i<statics.p.length;i+=9){const p=statics.p,y=Math.min(p[i+1],p[i+4],p[i+7]);if(y>.32||Math.max(p[i+1],p[i+4],p[i+7])<-.05)continue;const cx=(p[i]+p[i+3]+p[i+6])/3,cz=(p[i+2]+p[i+5]+p[i+8])/3;for(const[x,z]of[[cx,cz],...[0,3,6].flatMap(k=>[[p[i+k],p[i+k+2]],[(p[i+k]+cx)/2,(p[i+k+2]+cz)/2]])]){const a=Math.floor((x+68)*2),b=Math.floor((z+68)*2);if(a>=0&&b>=0&&a<N&&b<N)px[b*N+a]=0}}
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,N,N,0,gl.RED,gl.UNSIGNED_BYTE,px);par(gl.TEXTURE_MIN_FILTER,gl.LINEAR);par(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);par(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)});
 const blades=(()=>{const a=-2.356,b=buffer(gl,new Float32Array([44+Math.sin(a)*2.15,5.7,37+Math.cos(a)*2.15,a,1,1,1,1]));return instanced(gl,mesh(gl,windmillBlades()),b,1)})();
 const CS=16,cells=new Map();
 const cellAt=(x,z)=>{const i=Math.floor((x+136)/CS),j=Math.floor((z+136)/CS),k=i*100+j;let c=cells.get(k);
@@ -359,15 +364,24 @@ function draw(dt){
   if(!place)nearShadow();
   const sunVis=norm([-.6,E.elev,-.72]),glow=place?0:(1-E.night)*smooth(.4,.1,E.elev)*(1-E.over)*.55;
   const LAMPS=place?place.lamps:lamps,near=LAMPS.map(l=>[(l[0]-P.x-f[0]*9)**2+(l[2]-P.z-f[2]*9)**2,l]).sort((a,b)=>a[0]-b[0]).slice(0,10);lampData.fill(999);near.forEach(([,l],i)=>lampData.set(l,i*3));
+  const MOON=moonVis(E);gfx.info={E,VP,e,shadowVP,lamps:lampData,sun:sunVis,moon:MOON,time,indoors:!!place};let mirY=99;
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(E.fog[0],E.fog[1],E.fog[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
-  const lights=p=>{const U=p.u;gl.useProgram(p.p);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uShadowVP,false,shadowVP);gl.uniform3fv(U.uCam,e);gl.uniform3fv(U.uSunDir,sunDir);gl.uniform3fv(U.uSunCol,E.sun);gl.uniform3fv(U.uSkyAmb,E.sky);gl.uniform3fv(U.uGndAmb,E.gnd);
+  const lights=(p,vp=VP,eye=e)=>{const U=p.u;gl.useProgram(p.p);gl.uniformMatrix4fv(U.uVP,false,vp);gl.uniformMatrix4fv(U.uShadowVP,false,shadowVP);gl.uniform3fv(U.uCam,eye);gl.uniform3fv(U.uSunDir,sunDir);gl.uniform3fv(U.uSunCol,E.sun);gl.uniform3fv(U.uSkyAmb,E.sky);gl.uniform3fv(U.uGndAmb,E.gnd);
     gl.uniform3fv(U.uFogCol,E.fog);gl.uniform1f(U.uFogD,E.fogD);gl.uniform1f(U.uNight,E.night);gl.uniform1f(U.uShadowStr,place?0:lerp(.92,.55,E.night)*(1-E.over*.75));gl.uniform2fv(U.uSeason,E.season);gl.uniform1i(U.uShadow,0);gl.uniform1i(U.uShadowN,8);gl.uniformMatrix4fv(U.uShadowNVP,false,nearSh.vp);gl.uniform3fv(U.uGlowDir,sunVis);gl.uniform1f(U.uGlow,glow);gl.uniform3fv(U.uLamp,lampData)};
-  lights(prog.world);const U=prog.world.u;gl.uniform1i(U.uNoise,2);gl.uniform1f(U.uTime,time);gl.uniform1f(U.uFlap,0);gl.uniform1f(U.uSpin,0);gl.uniform2f(U.uFade,0,0);
+  const U=prog.world.u,planes=V=>{const o=[];for(const s of[0,1,2])for(const k of[1,-1]){const a=V[3]+k*V[s],b=V[7]+k*V[4+s],c=V[11]+k*V[8+s],d=V[15]+k*V[12+s],l=Math.hypot(a,b,c);o.push([a/l,b/l,c/l,d/l])}return o},surf=on=>{gl.uniform1f(U.uPbrOn,on)};
+  const setup=(vp,eye,clip)=>{lights(prog.world,vp,eye);gl.uniform1i(U.uNoise,2);gl.uniform1i(U.uPbr,12);gl.uniform1f(U.uClip,clip);gl.uniform1f(U.uWet,place?0:garden.W.wet||0);gl.uniform1f(U.uLeaf,0);surf(0);gl.uniform1f(U.uTime,time);gl.uniform1f(U.uFlap,0);gl.uniform1f(U.uSpin,0);gl.uniform2f(U.uFade,0,0)};
+  /* mirror water: the pond in the garden, the lake at the tea house and the sea */
+  if(gfx.tier>0&&(place?place.sea:Math.hypot(P.x,P.z)<46)&&P.y>0){const y=place?0:-.13,S=new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,2*y,0,1]),V=M.mul(VP,S),eye=[e[0],2*y-e[1],e[2]],pl=planes(V);
+    if(place||planes(VP).every(q=>q[1]*y+q[3]>-14)){mirY=y;const was=gl.getParameter(gl.FRAMEBUFFER_BINDING),k=(gfx.tier>1?.5:.34)*Math.min(1,1100/Math.max(cv.width,cv.height)),done=gfx.mirror(cv.width*k,cv.height*k),draw_=o=>{gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.count,o.n)};setup(V,eye,y);
+      if(place){draw_(place.mesh)}else{draw_(staticMesh);gl.uniform1f(U.uLeaf,1);for(const c of cells.values()){const d=Math.hypot(c.x,c.z);if(d>(gfx.tier>1?58:40)||!pl.every(q=>q[0]*c.x+q[1]*2+q[2]*c.z+q[3]>-13.5))continue;for(const it of c.items)if(it.kind==='tree'||it.kind==='dab'&&d<34)draw_(it.lo||it.hi)}gl.uniform1f(U.uLeaf,0);garden.draw(draw_);for(const h of[mum,ducklings])draw_(h.o)}
+      const who=(place?secrets.crew():friends.visible()).filter(f=>place||Math.hypot(f.x,f.z)<24),F=rig.prog.u;lights(rig.prog,V,eye);gl.uniform1i(F.uFace,3);gl.uniform1i(F.uCloth,4);gl.uniform1f(F.uTime,time);gl.uniform1f(F.uInk,1);gl.uniform1f(F.uFogK,1);gl.uniform1f(F.uGhost,1);gl.uniform1f(F.uMode,0);rig.draw(who,0,F);if(!place)rig.draw(extras.things().filter(t=>t.low),0,F);
+      done();gl.bindFramebuffer(gl.FRAMEBUFFER,was);gl.viewport(0,0,cv.width,cv.height)}}
+  setup(VP,e,-99);gl.uniform1i(U.uNoise,2);gl.uniform1f(U.uTime,time);gl.uniform1f(U.uFlap,0);gl.uniform1f(U.uSpin,0);gl.uniform2f(U.uFade,0,0);
   const one_=o=>{gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.count,o.n)};
-  if(place){one_(place.mesh);if(place.worldDraw)place.worldDraw(one_)}else{
-  one_(staticMesh);gl.uniform1f(U.uSpin,.55);one_(blades);gl.uniform1f(U.uSpin,0);garden.draw(one_);
+  if(place){surf(1);one_(place.mesh);surf(0);if(place.worldDraw)place.worldDraw(one_)}else{
+  surf(1);one_(staticMesh);surf(0);gl.uniform1f(U.uSpin,.55);one_(blades);gl.uniform1f(U.uSpin,0);garden.draw(one_);
   /* cells in view, nearest first */
-  const pl=[];for(const s of[0,1,2])for(const k of[1,-1]){const a=VP[3]+k*VP[s],b=VP[7]+k*VP[4+s],c=VP[11]+k*VP[8+s],d=VP[15]+k*VP[12+s],l=Math.hypot(a,b,c);pl.push([a/l,b/l,c/l,d/l])}
+  const pl=planes(VP);
   const vis=[];for(const c of cells.values()){if(pl.every(q=>q[0]*c.x+q[1]*2+q[2]*c.z+q[3]>-13.5)){const dx=Math.max(Math.abs(c.x-P.x)-CS/2,0),dz=Math.max(Math.abs(c.z-P.z)-CS/2,0);vis.push([Math.hypot(dx,dz,Math.max(0,P.y-3)),c])}}
   vis.sort((a,b)=>a[0]-b[0]);
   const poor=quality<.75,up=Math.max(0,P.y-3),hiD=poor?2.5:5,gD=poor?14:22,midD=poor?18:27,trD=poor?9:17;
@@ -382,12 +396,14 @@ function draw(dt){
       else{gl.uniform1f(U.uLeaf,1);one_(d<trD||!it.lo?it.hi:it.lo);gl.uniform1f(U.uLeaf,0)}}}
   creatures(dt,E);gl.uniform1f(U.uFlap,1);one_(flies.o);one_(birds.o);one_(dragons.o);gl.uniform1f(U.uFlap,0);for(const h of[mum,ducklings,koi,bunW,bunB])one_(h.o);
   }
+  /* the grass carpet: thousands of blades that exist only as numbers */
+  if(!place&&gfx.tier>1&&P.y<7){const p=prog.tuft,T_=p.u,span=gfx.tier>2?21:15,side=gfx.tier>2?84:56;lights(p);gl.uniform1i(T_.uNoise,2);gl.uniform1i(T_.uTex,1);gl.uniform1i(T_.uMask,15);gl.uniform1f(T_.uTime,time);gl.uniform1f(T_.uSpan,span);gl.uniform1f(T_.uSide,side);gl.uniform2f(T_.uMid,P.x+Math.sin(P.yaw)*span*.36,P.z-Math.cos(P.yaw)*span*.36);gl.bindVertexArray(null);gl.drawArraysInstanced(gl.TRIANGLES,0,27,side*side)}
   /* friends and things, then their ink lines */
   const crew=place?secrets.crew():[...friends.visible(),...secrets.crew(),...(extra||[])],stuff=place?secrets.things():[...missions.things(),...secrets.things(),...moments.things(),...kitty.things(),...extras.things(),...(ringOn?[api.C.ring]:[])],skyl=secrets.sky(),FU=rig.prog.u;for(const f of crew)f.far=Math.hypot(f.x-P.x,f.z-P.z);
   lights(rig.prog);gl.uniform1i(FU.uFace,3);gl.uniform1i(FU.uCloth,4);gl.uniform1f(FU.uTime,time);gl.uniform1f(FU.uInk,1);gl.uniform1f(FU.uFogK,1);gl.uniform1f(FU.uGhost,1);if(skyl||place?.id==='drive'){gl.uniform1f(FU.uMode,0);gl.uniform1f(FU.uFogK,place?.55:.36);rig.draw(place?[api.sky_line]:[skyl],0,FU);gl.uniform1f(FU.uFogK,1)}gl.uniform1f(FU.uMode,0);rig.draw(crew,0,FU);rig.draw(stuff,0,FU);
   gl.uniform1f(FU.uMode,1);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);rig.draw(crew.filter(f=>f.far<(quality<.75?18:30)),1,FU);rig.draw(stuff,1,FU);gl.disable(gl.CULL_FACE);
   /* ground */
-  if(!place){lights(prog.ground);gl.uniform1f(prog.ground.u.uTime,time);gl.uniform1i(prog.ground.u.uTex,1);gl.uniform1i(prog.ground.u.uNoise,2);gl.uniform1f(prog.ground.u.uWet,garden.W.wet||0);gl.uniform1f(prog.ground.u.uRain,E.rain);gl.uniform3fv(prog.ground.u.uTop,E.top);gl.uniform3fv(prog.ground.u.uHor,E.hor);gl.bindVertexArray(terrain.vao);gl.drawElements(gl.TRIANGLES,terrain.n,gl.UNSIGNED_INT,0);}
+  if(!place){lights(prog.ground);gl.uniform1i(prog.ground.u.uPbr,12);gl.uniform1f(prog.ground.u.uTime,time);gl.uniform1i(prog.ground.u.uTex,1);gl.uniform1i(prog.ground.u.uNoise,2);gl.uniform1f(prog.ground.u.uWet,garden.W.wet||0);gl.uniform1f(prog.ground.u.uRain,E.rain);gl.uniform3fv(prog.ground.u.uTop,E.top);gl.uniform3fv(prog.ground.u.uHor,E.hor);gl.bindVertexArray(terrain.vao);gl.drawElements(gl.TRIANGLES,terrain.n,gl.UNSIGNED_INT,0);}
   /* soft-edged silhouettes on the ground, each spot darkened once */
   gl.useProgram(rig.prog.p);gl.uniform1f(FU.uMode,2);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.enable(gl.BLEND);{const k=E.night*.18;gl.blendColor(.62+k,.68+k,.72+k*.8,1)}gl.blendFunc(gl.ZERO,gl.CONSTANT_COLOR);gl.depthMask(false);
   rig.draw(crew.filter(f=>f.far<26),2,FU);rig.draw(stuff.filter(t=>t.low),2,FU);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.STENCIL_TEST);
@@ -396,7 +412,7 @@ function draw(dt){
     gl.uniform3fv(S.uSunVis,norm([-.6,E.elev,-.72]));gl.uniform3fv(S.uMoonVis,moonVis(E));gl.uniform1f(S.uNight,E.night);gl.uniform1f(S.uTime,time);gl.uniform1i(S.uNoise,2);gl.uniform1i(S.uCloud,5);gl.uniform1f(S.uHills,E.hills);gl.uniform1f(S.uOver,E.over);gl.uniform1f(S.uBow,place?0:(garden.W.bow||0)*(1-Math.min(1,E.night*3)));gl.uniform3fv(S.uBowDir,BOW);gl.uniform2fv(S.uMoon,E.moon);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3)}
   /* water */
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  if(!place||place.sea){const p=prog.water,S=p.u;gl.useProgram(p.p);gl.uniformMatrix4fv(S.uVP,false,VP);gl.uniform3fv(S.uCam,e);gl.uniform3fv(S.uTop,E.top);gl.uniform3fv(S.uHor,E.hor);gl.uniform3fv(S.uFogCol,E.fog);gl.uniform1f(S.uFogD,E.fogD);gl.uniform1f(S.uNight,E.night);gl.uniform1f(S.uTime,time);gl.uniform1i(S.uNoise,2);gl.uniform1f(S.uRain,E.rain);gl.uniform1f(S.uSea,place?.sea?1:0);gl.uniform1i(S.uCloud,5);gl.uniform1f(S.uOver,E.over);gl.uniform3fv(S.uLit,E.lit);gl.uniform3fv(S.uShade,E.shade);gl.uniform3fv(S.uHillC,E.h2);gl.uniform3fv(S.uSunVis,sunVis);gl.uniform3fv(S.uMoonVis,moonVis(E));gl.uniform2fv(S.uMoon,E.moon);const wt=place?sea:water;gl.bindVertexArray(wt.vao);gl.drawArrays(gl.TRIANGLES,0,wt.n)}
+  if(!place||place.sea){const p=prog.water,S=p.u;gl.useProgram(p.p);gl.uniform1i(S.uMir,13);gl.uniform1f(S.uMirY,mirY);gl.uniform2f(S.uRes,cv.width,cv.height);gl.uniformMatrix4fv(S.uVP,false,VP);gl.uniform3fv(S.uCam,e);gl.uniform3fv(S.uTop,E.top);gl.uniform3fv(S.uHor,E.hor);gl.uniform3fv(S.uFogCol,E.fog);gl.uniform1f(S.uFogD,E.fogD);gl.uniform1f(S.uNight,E.night);gl.uniform1f(S.uTime,time);gl.uniform1i(S.uNoise,2);gl.uniform1f(S.uRain,E.rain);gl.uniform1f(S.uSea,place?.sea?1:0);gl.uniform1i(S.uCloud,5);gl.uniform1f(S.uOver,E.over);gl.uniform3fv(S.uLit,E.lit);gl.uniform3fv(S.uShade,E.shade);gl.uniform3fv(S.uHillC,E.h2);gl.uniform3fv(S.uSunVis,sunVis);gl.uniform3fv(S.uMoonVis,moonVis(E));gl.uniform2fv(S.uMoon,E.moon);const wt=place?sea:water;gl.bindVertexArray(wt.vao);gl.drawArrays(gl.TRIANGLES,0,wt.n)}
   /* what the pond shows: a boy at sunrise, a city at night */
   const refl=secrets.reflect();if(refl.length){lights(rig.prog);gl.uniform1i(FU.uFace,3);gl.uniform1i(FU.uCloth,4);gl.uniform1f(FU.uTime,time);gl.uniform1f(FU.uMode,3);gl.uniform1f(FU.uFogK,.3);for(const{o,a,up}of refl){gl.uniform1f(FU.uGhost,a);const B=new Float32Array(o.B.length);for(let i=0;i<B.length;i++)B[i]=i%4===1&&!up?-o.B[i]+(i%16===13?-.24:0):o.B[i];rig.draw([{vao:o.vao,count:o.count,B,face:o.face,floor:-.075}],3,FU)}gl.uniform1f(FU.uGhost,1);gl.uniform1f(FU.uFogK,1)}
   /* pictures hanging in the air */
@@ -405,6 +421,9 @@ function draw(dt){
   const[sn,n]=particles(dt,E);gl.depthMask(false);{const p=prog.part;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,VP);gl.uniform1f(p.u.uPx,cv.height/(2*Math.tan(fov/2)));gl.bindVertexArray(pvao);gl.drawArrays(gl.POINTS,0,sn);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);if(n>sn)gl.drawArrays(gl.POINTS,sn,n-sn)}
   gl.depthMask(true);gl.bindVertexArray(null);lastVP=VP;return E;
 }
+
+/* everything goes through the finishing passes */
+const paint=dt=>gfx.render(()=>draw(dt),cv.width,cv.height);
 
 /* ---------- the family ---------- */
 function shutter(dist=0){if(!ac||!soundOn)return;const t=ac.currentTime,v=.5*clamp(1-dist/22,0,1);if(v<.02)return;[0,.11].forEach(d=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=2500;g.gain.setValueAtTime(v,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.07);s.connect(f);f.connect(g);g.connect(amb);s.start(t+d,0,.09)})}
@@ -420,7 +439,7 @@ function firework(){const x=(Math.random()-.5)*34,y=15+Math.random()*9,z=-52+(Ma
 /* one extra frame from another viewpoint */
 function snapshot(view,o={}){
   const keep={...P},k=[cv.width,cv.height,asp,fovy,zoomK,T,extra,ringOn];Object.assign(P,view);const h=o.h||(o.asp>2?620:960);asp=o.w?o.w/h:o.asp||1.25;cv.width=o.w||Math.round(h*asp);cv.height=h;fovy=o.fov||38*Math.PI/180;zoomK=1;extra=o.extra||null;ringOn=false;if(o.T!==undefined)T=o.T;
-  try{if(o.post)dark.develop(()=>draw(0),cv.width,cv.height,time);else draw(0);return cv.toDataURL('image/jpeg',.92)}finally{Object.assign(P,keep);[cv.width,cv.height,asp,fovy,zoomK,T,extra,ringOn]=k}}
+  try{if(o.post)dark.develop(()=>paint(0),cv.width,cv.height,time);else paint(0);return cv.toDataURL('image/jpeg',.92)}finally{Object.assign(P,keep);[cv.width,cv.height,asp,fovy,zoomK,T,extra,ringOn]=k}}
 const nav=makeNav(),rig=makeRigs(gl,[3,4]),floorOf=(x,z)=>onBridge(x,z)?bridgeY(z):Math.max(0,heightAt(x,z)),hour=()=>T<.15?'morning':T<.4?'midday':T<.57?'golden hour, with long warm light':T<.7?'sunset':T<.93?'night, with the moon out':'sunrise';
 let zoomT=null;
 const acts={};function act(owner,label,fn,prio=5){if(!label)delete acts[owner];else acts[owner]={label,fn,prio}}
@@ -473,10 +492,10 @@ function frame(now){
   {const v=Math.hypot(P.x-lastP[0],P.z-lastP[1])/Math.max(dt,.001);lastP=[P.x,P.z];speed+=(Math.min(v,20)-speed)*(1-Math.exp(-dt*6))}
   if(place?.exit&&!sitting&&!cine&&Math.hypot(P.x-place.exit[0],P.z-place.exit[1])<place.exit[2]&&place.age>4)leave();
   if(place&&sitting)place.age+=0;
-  const E=photo.on&&(store.S.cam||photo.look)?dark.develop(()=>draw(dt),cv.width,cv.height,time):draw(dt);friends.labels(lastVP,W,H);kitty.label(lastVP,W,H);extras.label(lastVP,W,H);missions.mark(lastVP,W,H);
+  const E=photo.on&&(store.S.cam||photo.look)?dark.develop(()=>paint(dt),cv.width,cv.height,time):paint(dt);friends.labels(lastVP,W,H);kitty.label(lastVP,W,H);extras.label(lastVP,W,H);missions.mark(lastVP,W,H);
   if(entered){soundscape(E,walking);
     if(now>hudT){hudT=now+90;const a=place?{shore:'Paladin Strait',home:'Home',drive:'Past midnight',tea:'Tea house',hill:'',plot:''}[place.id]:flying&&P.y>14?'Above the garden':areaAt(P.x,P.z).n;if(a!==zone){zone=a;$('zone').textContent=a}drawMap($('mini').firstElementChild,false)}}
-  if(raw<.25){acc+=raw;frames++}if(frames>=90){const avg=acc/frames;acc=frames=0;if(avg>1/40&&quality>.6){quality*=.84;resize()}else if(avg<1/55&&quality<1){quality=Math.min(1,quality*1.1);resize()}}
+  if(raw<.25){acc+=raw;frames++}if(frames>=90){const avg=acc/frames;acc=frames=0;if(avg>1/40&&!gfx.lock&&(gfx.tier>0||quality>.6)){/* give up the costly extras first, sharpness last */if(gfx.tier>0)gfx.tier--;else{quality*=.84;resize()}}else if(avg<1/55&&quality<1){quality=Math.min(1,quality*1.1);resize()}}
   requestAnimationFrame(frame);
 }
 
@@ -489,7 +508,7 @@ const boot=d=>{
 };
 window.claude?.hot?.snapshot?.(()=>({x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,T,in:entered}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-window.garden={P,play,extras,moments,kitty,garden,secrets,places,dark,store,acts,get place(){return place},get cine(){return cine},friends,missions,photo,api,rig,step(dt){time+=dt;if(!place){friends.update(dt,time);missions.update(dt,time);garden.update(dt,time);friends.poseAll(dt)}secrets.update(dt,time,env());extras.update(dt,time,env());moments.update(dt,time,env());showAct()},set time(v){T=v},get info(){return{quality,flowers:flowers.length,cells:cells.size,trees:TREES.length}},goTo,setFly,move};
+window.garden={P,play,gfx,extras,moments,kitty,garden,secrets,places,dark,store,acts,get place(){return place},get cine(){return cine},friends,missions,photo,api,rig,step(dt){time+=dt;if(!place){friends.update(dt,time);missions.update(dt,time);garden.update(dt,time);friends.poseAll(dt)}secrets.update(dt,time,env());extras.update(dt,time,env());moments.update(dt,time,env());showAct()},set time(v){T=v},get info(){return{quality,flowers:flowers.length,cells:cells.size,trees:TREES.length}},goTo,setFly,move};
 }
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>location.reload());
 setTimeout(()=>{try{build()}catch(e){console.error(e);fail('Something went wrong while growing the garden: '+e.message)}},60);

@@ -14,7 +14,7 @@ function skyline(g){const R=rng(86),c=hex,W=[c('#ffd98a'),c('#ffeec2'),c('#9fd0f
 
 function makePlaces(A){
   const{gl,P,RIG,T}=A,c=hex,any=a=>a[Math.random()*a.length|0],F=A.F,WOODY=c('#7a5640'),OLD=c('#94846f');
-  const still=g=>instanced(gl,mesh(gl,g),buffer(gl,new Float32Array([0,0,0,0,1,1,1,1])),1),PL={};
+  const still=g=>instanced(gl,mesh(gl,materials(g)),buffer(gl,new Float32Array([0,0,0,0,1,1,1,1])),1),PL={};
   const ease=(t,a,b)=>smooth(a,b,t);
 
   /* ---------- the shore ---------- */
