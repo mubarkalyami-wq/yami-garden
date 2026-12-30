@@ -44,6 +44,9 @@ const POSE={
   peek(j,t){const a=Math.sin(t*2.2)>.1?0:1;POSE.idle(j,t);j.Lf=j.Rf=1.4;j.Lo=j.Ro=a?.5:.12;j.Lt=j.Rt=-.55;j.Lb=j.Rb=a?1.3:2.1;j.hp=.04},
   hide(j,t,f){j.yo=-f.rig.hip[1]*.52;j.lf=j.rf=1.7;j.lb=j.rb=2.35;j.lean=.3;j.Lf=j.Rf=1.25;j.Lt=j.Rt=-.6;j.Lb=j.Rb=2;j.hp=.05;j.hy=.3*Math.sin(t*2);j.roll=.02*Math.sin(t*14)},
   swing(j,t,f){j.yo=(f.seat??.42)-f.rig.hip[1]+.055;j.lf=j.rf=1.42;const a=f.swingA||0;j.lb=j.rb=.95-a*1.4;j.Lf=j.Rf=.95;j.Lo=j.Ro=.38;j.Lb=j.Rb=1.45;j.lean=-a*.25;j.hp=-.05},
+  /* a proper nap, back against a tree */
+  nap(j,t,f){const b=Math.sin(t*1.5);j.yo=-f.rig.hip[1]+(f.kid?.075:.11);j.lf=j.rf=1.52;j.lo=j.ro=f.kid?.22:.13;j.lb=f.kid?.1:.16;j.rb=f.kid?.1:.5;j.rf+=f.kid?0:.2;j.lean=-.2+.018*b;j.Lf=.62;j.Rf=.58;j.Lb=1.15;j.Rb=1.2;j.Lo=j.Ro=.1;j.Lt=j.Rt=-.5;j.hp=.36+.03*b;j.hr=.17;j.hy=.1},
+  knead(j,t,f){POSE.idle(j,t);const a=Math.sin(t*4.2);j.lean=.16+.05*a;j.hp=.22;j.hy=.05*a;j.Lf=.8+.16*a;j.Rf=.8+.16*a;j.Lb=.95-.3*a;j.Rb=.95-.3*a;j.Lo=j.Ro=.12;j.Lt=j.Rt=-.32},
   water(j,t){POSE.idle(j,t);j.Rf=1.05;j.Rb=.35;j.lean=.18;j.hp=.2;j.Lf=.7;j.Lb=1}
 };
 /* arms that are busy carrying something */
@@ -92,8 +95,8 @@ function makeRigs(gl,texUnits){
       set(10+i,m)});
     f.headW=xf(head,[0,f.head.c[1]+f.head.h,0]);
     /* face */
-    f.blinkAt=f.blinkAt??t+1+f.seed%3;let e=f.expr!==undefined?f.expr:HAPPY.test(name)?2:0;
-    if(f.talkT>0)e=(Math.sin(t*17+f.seed)>.1)?(e===2?2:3):(e===2?0:e);
+    f.blinkAt=f.blinkAt??t+1+f.seed%3;let e=f.expr!==undefined?f.expr:HAPPY.test(name)?2:name==='nap'?1:0;
+    if(f.talkT>0&&name!=='nap')e=(Math.sin(t*17+f.seed)>.1)?(e===2?2:3):(e===2?0:e);
     if(e===0||e===3||e===5){if(t>f.blinkAt){e=1;if(t>f.blinkAt+.13)f.blinkAt=t+1.8+((f.seed*7.7+t)%3.4)}}
     f.face=e}
   /* loose things in the same inked style: up to 14 copies, one joint each */

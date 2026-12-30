@@ -45,14 +45,31 @@ const SPOTS=[];
  s('picnic',8.95,47.2,-2.3,{w:1.4,y:.05});s('picnic',7.45,47.1,2.4,{w:1.2,y:.05});s('fountain',-26.7,32,-H,{w:1.3});s('fountain',-31.6,35.1,2.7);s('tree',1.5,-45.4,2.86,{w:1.3});s('tree',-3.4,-46.8,2.1);
  s('swing',SWING.x,SWING.z,SWING.rot,{w:1.6,by:['sunny','ruby','rosie']});s('dance',0,24,Math.PI);s('dance',.4,39,Math.PI,{w:1.4});s('dance',-24,24,2.3);s('dance',24.2,-24,-.8);s('dance',-1,55,0,{w:1.2});s('wisteria',-27,-20.5,-2);s('lantern',0,-27,Math.PI);
  const R=rng(9);PATHS.forEach(({w,p},k)=>{if(k===3)return;let run=R()*4;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);run+=L;if(run<5.5)continue;run=0;const m=[lerp(a[0],b[0],.5),lerp(a[1],b[1],.5)],sd=R()<.5?-1:1,n=[-(b[1]-a[1])/L*sd,(b[0]-a[0])/L*sd],x=m[0]+n[0]*(w/2-.25),z=m[1]+n[1]*(w/2-.25);
-   if(Math.hypot(x,z)<60&&Math.hypot(x,z)>15&&nav.free(x,z))s('flowers',x,z,Math.atan2(n[0],n[1]),{w:.5})}})}
-const LIKE={ruby:{flowers:.7,fountain:2,bridge:1.3,wisteria:2},rosie:{flowers:2.2,bench:.7,swing:1.2},sunny:{bench:1.6,bridge:1.8,picnic:1.5,dance:1.6},cam:{flowers:1.2,bridge:1.6,tree:1.6}};
+   if(Math.hypot(x,z)<60&&Math.hypot(x,z)>15&&nav.free(x,z))s('flowers',x,z,Math.atan2(n[0],n[1]),{w:.5})}});
+ /* a flower bed that is thirsty, a tree with a good trunk, and the counter in the bakery */
+ for(const f of SPOTS.filter(s=>s.kind==='flowers').filter((_,i)=>i%3===1))s('water',f.x,f.z,f.rot,{w:.75});
+ const N=TREES.filter(t=>!t.far&&!/bush|pine/.test(t.kind)&&Math.hypot(t.x,t.z)>16&&Math.hypot(t.x,t.z)<58).map(t=>({t,p:pathDist(t.x,t.z)})).filter(q=>q.p<7).sort((a,b)=>a.p-b.p);let k=0;
+ for(const{t}of N){if(k>=11)break;const rad=Math.max(...colliders.filter(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<.1).map(c=>c[2]),.3),n=Array.from({length:12},(_,i)=>i*TAU/12).map(a=>[pathDist(t.x+Math.sin(a)*2,t.z+Math.cos(a)*2),a]).sort((a,b)=>a[0]-b[0]).find(([,a])=>nav.free(t.x+Math.sin(a)*1.5,t.z+Math.cos(a)*1.5));if(!n||SPOTS.some(q=>q.kind==='nap'&&Math.hypot(q.x-t.x,q.z-t.z)<7))continue;s('nap',t.x+Math.sin(n[1])*(rad*.75+.14),t.z+Math.cos(n[1])*(rad*.75+.14),n[1],{w:.62});k++}
+ const[bx,bz]=NOOK.bake;s('bake',bx+.30,bz-.35,-H,{w:1.5,by:['rosie','ruby','sunny','cam'],from:[bx-.1,bz-2.5]})}
+const LIKE={ruby:{bake:.6,water:.5,nap:.5,flowers:.7,fountain:2,bridge:1.3,wisteria:2},rosie:{water:2.6,bake:2.4,nap:.5,flowers:2.2,bench:.7,swing:1.2},sunny:{nap:3.2,water:.8,bench:1.6,bridge:1.8,picnic:1.5,dance:1.6},cam:{flowers:1.2,bridge:1.6,tree:1.6}};
 const DO={bench:{pose:['sit'],sec:[16,30],say:['Ahh. Feet: off duty.','This bench gets it.','Best seat in the garden. 🌷']},bridge:{pose:['gaze'],sec:[12,22],say:['Look, the ducklings! 🦆','The koi are showing off again.','I could stay here all day.']},
   picnic:{pose:['ground'],sec:[18,32],say:['Who ate the big strawberry? 🍓','Cake first. Then more cake.','Tea? Tea!']},fountain:{pose:['gaze','arms','peace'],sec:[10,18],say:['Ooh, splashy! 💦','I made a wish. Not telling.']},
   tree:{pose:['arms','gaze'],sec:[10,18],say:['It’s snowing petals! 🌸','Catch one, it’s good luck!']},swing:{pose:['swing'],sec:[18,30],say:['Wheeee!','Higher! Higher!','I am never getting off this.']},dance:{pose:['dance','twirl','dance_disco','dance_hop'],sec:[8,15],say:['♪ ♫ ♪','This is my song! ♫','Dance break! 💃']},
-  wisteria:{pose:['arms','gaze'],sec:[8,16],say:['It smells like purple. 💜','A ceiling made of flowers!']},lantern:{pose:['arms','dance'],sec:[8,14],say:['This path is magic at night. 🏮']},flowers:{pose:['smell','pick','smell','arms'],sec:[7,14],say:['Mmm… smells like spring. 🌼','Hello, little flower.','This one waved at me!','So. Many. Colours.']}};
+  wisteria:{pose:['arms','gaze'],sec:[8,16],say:['It smells like purple. 💜','A ceiling made of flowers!']},lantern:{pose:['arms','dance'],sec:[8,14],say:['This path is magic at night. 🏮']},nap:{pose:['nap'],sec:[26,46],say:['Zzz…','Zzz… five more petals…','…mhm… the duck is in charge…','Zzz… no, YOU’RE a cloud…']},water:{pose:['water'],sec:[8,14],say:['Drink up, little ones. 💧','You were thirsty! Sorry, sorry.','One for you. And one for you.','I’m told this one likes jazz.']},bake:{pose:['knead'],sec:[22,38],say:['This dough has opinions.','A pinch of saffron. And a second pinch.','Almost ready! Don’t tell Pip.','Flour on my nose? …On purpose.']},
+  flowers:{pose:['smell','pick','smell','arms'],sec:[7,14],say:['Mmm… smells like spring. 🌼','Hello, little flower.','This one waved at me!','So. Many. Colours.']}};
 const TALKS=[['sunny','ruby','That cloud is a teapot.','That cloud is WEARING a teapot.'],['cam','ruby','Hold still. Perfect.','I was born still.'],['rosie','cam','The roses want a group photo.','Tell them to line up by height.'],['cam','sunny','You blinked.','I was napping.'],['rosie','sunny','Somebody moved the scarecrow’s hat…','Somebody has great taste.'],['ruby','rosie','Those roses match my nails!','I planned it that way. 🌹'],['ruby','sunny','Race you to the fountain!','I’ll arrive tomorrow. ✌️'],['cam','rosie','The bee missed its cue.','She’s union. It’s her break.'],
   ['giggles','pip','Boo!','AAH! …Again!'],['peaches','teddy','Look, I twirl!','Hmm. Ten points.'],['pip','teddy','Duck!','Where?!'],['giggles','peaches','Hehehe!','Hehehe! …What’s funny?']];
+/* longer chats, for two who meet on a path: who starts, who answers, and what they say in turn */
+const MEETS=[['cam','sunny','Rate this cloud for me.','Nine. Soft edges, good attitude.','I gave it a seven.','It heard you. Look, it’s leaving.'],['ruby','rosie','Is that a new rose?','It opened this morning. I was there.','Did it say anything?','It asked who does your nails.'],['cam','ruby','I need a serious photo.','I only do serious.','You’re laughing.','Seriously laughing.'],['sunny','rosie','What are you planting?','Hope. And two rows of tulips.','Which one grows faster?','Depends who’s watching.'],['rosie','cam','You stepped on a daisy.','I apologised to it.','And what did it say?','It wants a portrait.'],['ruby','sunny','Did you sleep out here again?','The tree invited me.','You have a leaf in your hair.','It’s a guest.'],['cam','rosie','The bakery smells dangerous.','That’s the date cake.','I’ll guard it. Alone.','Pip said exactly the same thing.'],['sunny','cam','Do you think fish get bored?','They have the best view in the garden.','Of what?','Us.'],['rosie','ruby','Tea later?','Karak, or I’m not coming.','I bought the good cardamom.','I’m already there.'],['ruby','cam','What’s today’s mood?','Golden. Slightly windy. Heroic.','So, the usual.','The usual, but with better light.'],['sunny','ruby','I made a list of things to do today.','It’s blank.','And I’m nearly finished.','I’m so proud of you.'],['cam','sunny','The cat ignored me today.','She ignores everyone.','She looked at you.','We have an understanding. It’s naps.']];
+let conv=null,nextMeet=18;
+/* two who are free walk up to each other and stop for a word */
+function meet(f){const o=any(LIST.filter(q=>q!==f&&!q.little&&!q.path&&!q.follow&&!q.order&&!q.guest&&!q.hidden&&q!==chat&&!q.act?.slid&&Math.hypot(q.x-f.x,q.z-f.z)<30&&MEETS.some(m=>m.includes(f.id)&&m.includes(q.id)))||[]);if(!o)return false;
+  let x=(f.x+o.x)/2,z=(f.z+o.z)/2,ok=false;for(let i=0;i<9&&!ok;i++){ok=nav.free(x,z)&&nav.free(x+.6,z)&&nav.free(x-.6,z)&&pathDist(x,z)<2.5;if(!ok){x=lerp(o.x,f.x,.2+i*.08)+rnd(-1.5,1.5);z=lerp(o.z,f.z,.2+i*.08)+rnd(-1.5,1.5)}}if(!ok)return false;
+  const l=any(MEETS.filter(m=>m.includes(f.id)&&m.includes(o.id))),a=by[l[0]],b=by[l[1]],c=conv={a,b,l:l.slice(2),i:0,at:0,t:time};nextMeet=time+rnd(35,70);leaveSpot(o);
+  [a,b].forEach((q,i)=>{const s=i?1:-1;q.emote=null;q.rest=0;walkTo(q,x+s*.52,z,false,()=>{q.act={pose:'idle',t:time,until:time+60,rot:-s*Math.PI/2,conv:c}})});return true}
+function meeting(){const c=conv;if(!c)return;const here=q=>q.act?.conv===c,L=[c.a,c.b];if(L.some(q=>q===chat||q.order||q.follow||q.guest||!here(q)&&!q.path)||time>c.t+40){for(const q of L)if(here(q))q.act.until=0;conv=null;return}
+  if(!L.every(here))return;if(!c.at){c.at=time+.5;return}if(time<c.at)return;if(c.i<c.l.length){const q=L[c.i%2];say(q,c.l[c.i],3.2);q.act.pose='talk';L[1-c.i%2].act.pose=any(['idle','think','idle']);c.i++;c.at=time+3.5}
+  else if(c.i===c.l.length){for(const q of L){q.act.pose=any(['laugh','laugh','wave']);q.act.until=time+2.4}conv=null}}
 let nextTalk=6;
 
 /* ---------- moving ---------- */
@@ -69,29 +86,32 @@ function stepPath(f,dt){
   f.face=f.face;f.rot+=turn(Math.atan2(dx,dz)-f.rot)*(1-Math.exp(-dt*9));return true}
 function say(f,text,sec=3.2){f.bub.textContent=text;f.bub.hidden=false;f.bubT=time+sec;f.talkT=Math.min(sec*.55,1.6);if(Math.hypot(f.x-P.x,f.z-P.z)<8)A.babble(f.voice,4,.5)}
 function emote(f,pose,sec=2.4,expr){f.emote={pose,until:time+sec,expr}}
-function leaveSpot(f){if(f.act){if(f.act.spot)f.act.spot.taken=false;if(f.act.slid){f.x=f.act.from[0];f.z=f.act.from[1]}}if(f.going){f.going.taken=false;f.going=null}f.act=null;f.seatY=0;f.onSwing=null}
+function leaveSpot(f){if(f.act){if(f.act.spot)f.act.spot.taken=false;if(f.act.slid){f.x=f.act.from[0];f.z=f.act.from[1]}}if(f.going){f.going.taken=false;f.going=null}f.act=null;f.seatY=0;f.onSwing=null;f.chase=null}
 
 /* what to do next, for the grown-ups */
 function plan(f){
+  if(!conv&&time>nextMeet&&Math.random()<.5&&meet(f))return;
   const near=Math.random()<.62;
   if(f.id==='cam'&&Math.random()<.5){const o=LIST.filter(q=>q!==f&&q.act&&q.act.t<time&&q.act.until>time+7&&Math.hypot(q.x-f.x,q.z-f.z)<34&&!/swing/.test(q.act.pose));
     if(o.length){const q=any(o),a=q.rot,x=q.x+Math.sin(a)*2.5,z=q.z+Math.cos(a)*2.5;if(nav.free(x,z)){walkTo(f,x,z,false,()=>{f.act={pose:'shoot',t:time,until:time+5.5,rot:Math.atan2(q.x-f.x,q.z-f.z),shot:q}});return}}}
   let sum=0;const opt=[];for(const s of SPOTS){if(s.taken||f.last===s||(s.by&&!s.by.includes(f.id)))continue;const df=Math.hypot(s.x-f.x,s.z-f.z),dp=Math.hypot(s.x-P.x,s.z-P.z);let w=(s.w||1)*((LIKE[f.id]||{})[s.kind]||1)/(1+df/13);if(near)w/=(1+dp/8)**1.7;sum+=w;opt.push([w,s])}
   let r=Math.random()*sum,s=opt[0][1];for(const[w,q]of opt){r-=w;if(r<0){s=q;break}}
-  f.last=s;s.taken=true;const seat=s.kind==='bench'||s.kind==='swing',ax=s.x+(seat?Math.sin(s.rot)*1.3:0),az=s.z+(seat?Math.cos(s.rot)*1.3:0);
+  f.last=s;s.taken=true;const seat=/bench|swing|nap/.test(s.kind),ax=s.from?s.from[0]:s.x+(seat?Math.sin(s.rot)*1.3:0),az=s.from?s.from[1]:s.z+(seat?Math.cos(s.rot)*1.3:0);
   walkTo(f,ax,az,false,()=>begin(f,s));f.going=s}
 function begin(f,s){const d=DO[s.kind];f.going=null;s.taken=true;const act={spot:s,pose:any(d.pose),t:time,until:time+rnd(...d.sec)*1.35,rot:s.rot,say:d.say,sayAt:time+rnd(1.5,5)};
   if(s.kind==='bench'){act.slid=true;act.from=[f.x,f.z];act.to=[s.x+Math.sin(s.rot)*.06,s.z+Math.cos(s.rot)*.06];f.seat=.48}
+  if(s.kind==='nap'||s.kind==='bake'){act.slid=true;act.from=[f.x,f.z];act.to=[s.x,s.z]}
   if(s.kind==='swing'){act.slid=true;act.from=[f.x,f.z];act.to=[s.x,s.z];f.seat=SWING.seat;act.swing=true}
   if(s.kind==='picnic')f.seatY=s.y;f.act=act}
 /* the little ones play around their grown-up */
+const wetNow=()=>(A.G?.W.rain||0)>.3||(A.G?.W.snow||0)>.4;
 function play(f,dt){
   const b=by[f.buddy],d=Math.hypot(b.x-f.x,b.z-f.z),far=b.follow||b.order?5:4.2;
   if(d>far+1.5&&!(f.act&&f.act.swing)){leaveSpot(f);if(!f.path||time>f.rethink){f.rethink=time+1.6;const a=b.rot+Math.PI+(f.i-1.5)*.5,x=b.x+Math.sin(a)*1.3,z=b.z+Math.cos(a)*1.3;walkTo(f,x,z,d>7)}return}
   if(f.path||f.act)return;
   const k=Math.random();
   if(k<.12&&!SPOTS.find(s=>s.kind==='swing').taken&&Math.hypot(f.x-SWING.x,f.z-SWING.z)<11){const s=SPOTS.find(q=>q.kind==='swing');s.taken=true;f.going=s;walkTo(f,s.x+Math.sin(s.rot)*1.3,s.z+Math.cos(s.rot)*1.3,true,()=>begin(f,s));return}
-  if(k<.42){let n=0;const a0=Math.random()*TAU,go=()=>{if(++n>6){f.act={pose:any(['laugh','jump']),t:time,until:time+2.4};return}const a=a0+n*1.05,x=b.x+Math.sin(a)*2.5,z=b.z+Math.cos(a)*2.5;f.path=[[x,z]];f.pi=0;f.run=true;f.then=go;f.stuck=0};go();if(Math.random()<.5)say(f,any(['Wheee!','Zoom zoom!','Can’t catch me!','Butterflyyy! 🦋']),2.2);return}
+  if(k<.42){let n=0;const a0=Math.random()*TAU,fly=wetNow()?null:{c:Math.random()*4|0,net:Math.random()<.6};f.chase=fly;const go=()=>{if(++n>6){f.chase=null;f.act={pose:any(['laugh','jump']),t:time,until:time+2.4};return}const a=a0+n*1.05,x=b.x+Math.sin(a)*2.5,z=b.z+Math.cos(a)*2.5;f.path=[[x,z]];f.pi=0;f.run=true;f.then=go;f.stuck=0};go();if(Math.random()<.5)say(f,any(fly?['Butterflyyy! 🦋','Come back! I just want to say hi!','Nearly! NEARLY!','It winked at me!']:['Wheee!','Zoom zoom!','Can’t catch me!']),2.2);return}
   const a=Math.random()*TAU,r=rnd(1.2,3.2),x=b.x+Math.sin(a)*r,z=b.z+Math.cos(a)*r;if(!nav.free(x,z)){f.act={pose:'idle',t:time,until:time+1};return}
   walkTo(f,x,z,Math.random()<.4,()=>{const p=any(['pick','twirl','jump','ground','dance','clap','peek','point','smell','laugh','wave']);f.act={pose:p,t:time,until:time+rnd(3,7),rot:p==='pick'||p==='smell'||p==='ground'?undefined:null,sayAt:Math.random()<.5?time+1:1e9,say:{pick:['For you! 🌼','A tiny one!'],twirl:['I spiiin!','Whoosh!'],jump:['Boing! Boing!','I almost touched the sky!'],ground:['I sit here now.','Grass is tickly.'],dance:['La la la! 🎵','Wiggle!'],clap:['Yay! 👏'],peek:['Peekaboo! 🙈'],point:['Look! LOOK!','Duck! 🦆','Cloud! ☁️'],smell:['Sniiiff.','ACHOO!'],laugh:['Heehee!','Hahaha!'],wave:['Hiii! 👋']}[p]}})}
 
@@ -107,7 +127,7 @@ function update(dt,now){
     const dx=P.x-f.x,dz=P.z-f.z,dist=Math.hypot(dx,dz),ang=Math.atan2(dx,dz);let pose='idle',look=false,faceTo=null;f.talkT=Math.max(0,f.talkT-dt);
     if(f.emote&&time>f.emote.until)f.emote=null;if(f.bubT&&time>f.bubT){f.bub.hidden=true;f.bubT=0}
     const seated=f.act&&f.act.slid;
-    if(chat===f){pose=seated?f.act.pose:f.talkT>0||busy?'talk':'idle';if(!seated)faceTo=ang;look=true;if(seated)f.act.until=Math.max(f.act.until,time+3)}
+    if(chat===f){pose=seated?(f.act.pose==='nap'?'ground':f.act.pose):f.talkT>0||busy?'talk':'idle';if(!seated)faceTo=ang;look=true;if(seated)f.act.until=Math.max(f.act.until,time+3)}
     else if(f.order){const o=f.order;if(f.act||f.going)leaveSpot(f);if(!o.set){o.set=true;f.path=null;f.then=null;if(o.warp){f.x=o.x;f.z=o.z;o.there=true}else walkTo(f,o.x,o.z,o.run,()=>{o.there=true;if(o.then)o.then()})}
       if(o.dance&&o.to&&!o.there){o.t0=o.t0||time;const d=Math.hypot(o.to[0]-f.x,o.to[1]-f.z);if(d<1.7||time>o.t0+6&&d<4){o.there=true;f.path=null}}
       if(o.there){pose=o.pose||'idle';faceTo=o.rot??ang;look=!o.pose||o.pose==='idle'||o.pose==='talk';if(o.dance&&o.to){f.lead=o.lead;const ox=o.to[0]-f.x,oz=o.to[1]-f.z,d=Math.hypot(ox,oz),q=Math.min(1-Math.exp(-dt*7),d>1e-4?3.4*dt/d:1);if(d>.55){pose='run';f.phase+=dt*9;faceTo=Math.atan2(ox,oz)}keepOut(f,f.x+ox*q,f.z+oz*q)}}}
@@ -132,9 +152,10 @@ function update(dt,now){
     if(!seated&&!(f.order&&f.order.there)){for(const o of LIST)if(o!==f){const ax=f.x-o.x,az=f.z-o.z,d=Math.hypot(ax,az);if(d<.5&&d>1e-3){keepOut(f,f.x+ax/d*(.5-d)*.3,f.z+az/d*(.5-d)*.3)}}
       if(chat!==f&&dist<.75&&dist>1e-3&&!A.flying())keepOut(f,f.x-dx/dist*(.75-dist)*.5,f.z-dz/dist*(.75-dist)*.5)}
     if(f.act&&f.act.swing){const amp=.42*smooth(0,3,time-f.act.t)*(f.act.until-time<2?Math.max(0,(f.act.until-time)/2):1);f.swingA=Math.sin(time*2.15)*amp;f.onSwing={p:[0,SWING.h,0],a:-f.swingA}}else f.onSwing=null;
-    if(f.id==='rosie')f.props[0].show=!f.noFlowers&&!/dance_|swing|hug|peek|hide/.test(pose);
+    if(f.id==='rosie')f.props[0].show=!f.noFlowers&&!/dance_|swing|hug|peek|hide|nap|knead|water/.test(pose);
     f.floor=A.floorAt(f.x,f.z);f.y=f.floor;f.pose=pose;
   }
+  meeting();
   /* small conversations nearby */
   if(time>nextTalk&&!chat){nextTalk=time+rnd(5,10);const c=TALKS.filter(t=>{const a=by[t[0]],b=by[t[1]];return!a.bubT&&!b.bubT&&!a.path&&!b.path&&!a.order&&!b.order&&Math.hypot(a.x-b.x,a.z-b.z)<5&&Math.hypot(a.x-P.x,a.z-P.z)<14});if(c.length){const t=any(c);say(by[t[0]],t[2],3.4);setTimeout(()=>say(by[t[1]],t[3],3.4),1900)}}
 }
@@ -192,7 +213,7 @@ const LITTLE_DO={hi:['wave',2.4],flower:['smell',2.4],bunny:['jump',2.8],hug:['h
 function answer(f,text){f.log.push({who:'them',text});f.talkT=Math.min(3.4,.5+text.length*.03);A.babble(f.voice,Math.min(12,3+text.split(' ').length))}
 function persona(f){
   const clean=s=>s.replace(/\s+/g,' ').slice(0,24),others=LIST.filter(o=>o!==f).map(o=>`${clean(o.name)} (${o.little?'one of the little ones, talks in tiny funny sentences':o.about.split('.')[0]})`).join('; ');
-  const doing=f.act?({bench:'resting on a bench',bridge:'watching the koi from the bridge',picnic:'sitting at the picnic',fountain:'by the fountain',tree:'catching petals under the giant cherry tree',swing:'on the flower swing',dance:'having a dance break',wisteria:'in the wisteria tunnel',lantern:'on the lantern path',flowers:'smelling the flowers'})[f.act.spot?.kind]||'taking photos':'strolling';
+  const doing=f.act?({bench:'resting on a bench',bridge:'watching the koi from the bridge',picnic:'sitting at the picnic',fountain:'by the fountain',tree:'catching petals under the giant cherry tree',swing:'on the flower swing',dance:'having a dance break',wisteria:'in the wisteria tunnel',lantern:'on the lantern path',flowers:'smelling the flowers',nap:'having a nap against a tree',water:'watering the flowers',bake:'baking in the little bakery'})[f.act.spot?.kind]||'taking photos':'strolling';
   return`You are improvising a made-up cartoon character in a family-friendly storybook garden game. The player is chatting with you.
 Character: ${clean(f.name)}, ${f.about}.
 Right now: it is ${A.now()} in the ${A.zoneAt(f.x,f.z)}, and you were just ${doing}. ${A.missions?.story()||''}
@@ -290,5 +311,5 @@ function next(){const l=DANCE.slice(1),i=l.findIndex(d=>d[0]===D.now),d=l[(i+1)%
 function party(x,z,sec,r=2.6,kind='free'){Object.assign(D,{x,z,r,kind,now:null,b0:A.beat()+8,face:Math.atan2(P.x-x,P.z-z)});A.setTour(false);partyT=time+sec+4;LIST.forEach((f,i)=>{leaveSpot(f);f.follow=false;f.path=null;f.emote=null;const a=i/8*TAU+.3;let tx=x+Math.sin(a)*r,tz=z+Math.cos(a)*r;const d=Math.hypot(f.x-tx,f.z-tz);if(d>16){const q=P.yaw+Math.PI+(i-3.5)*.25;f.x=P.x-Math.sin(P.yaw+(i-3.5)*.2)*5;f.z=P.z+Math.cos(P.yaw+(i-3.5)*.2)*5;keepOut(f,f.x,f.z)}f.order={x:tx,z:tz,run:true,dance:true,pose:'dance_disco',rot:Math.atan2(x-tx,z-tz)}});A.party(true);if(r<3)A.act('dance','🔄 Next dance',next,1);A.toast(kind==='free'||kind==='mix'?'Dance party! 💃🕺':DANCE.find(d=>d[0]===kind)[1])}
 
 function mapDots(c,S){const s=S/136;for(const f of LIST){if(f.hidden)continue;c.beginPath();c.arc((clamp(f.x,-66,66)+68)*s,(clamp(f.z,-66,66)+68)*s,S*.017,0,TAU);c.fillStyle=f.col;c.fill();c.lineWidth=S*.008;c.strokeStyle='#fff';c.stroke()}}
-return{list:LIST,by,update,poseAll,visible,labels,tap,tapTag,focus,open,close,mapDots,say,emote,party,dance:start,nextDance:next,get dancing(){return partyT&&D.kind?D:null},leaveSpot,walkTo,keepOut,send:t=>send(t,true),parse,SPOTS,begin,get chatting(){return!!chat},set photoing(v){photoing=v},get time(){return time}};
+return{list:LIST,by,update,poseAll,visible,labels,tap,tapTag,focus,open,close,mapDots,say,emote,party,dance:start,nextDance:next,get dancing(){return partyT&&D.kind?D:null},leaveSpot,walkTo,keepOut,send:t=>send(t,true),parse,SPOTS,begin,meet,get conv(){return conv},get chatting(){return!!chat},set photoing(v){photoing=v},get time(){return time}};
 }

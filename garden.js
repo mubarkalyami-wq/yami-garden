@@ -41,12 +41,19 @@ function makeDesertRose(){const R=rng(7),g=new Geo(),c=hex('#b39a80'),d=hex('#8b
     for(let k=0;k<3;k++){const p=add(e,[(R()-.5)*.13,R()*.07,(R()-.5)*.13]),n=norm([p[0]*2,1,p[2]*2+.2]);radial(g,p,n,5,.075,.042,.022,hex('#fff2ee'),hex('#e8447c'),true,R()*6,.25);dome(g,p,n,.017,.02,6,hex('#f6d27a'))}for(let k=0;k<4;k++)leaf(g,e,a+k*1.5,.3,.1,.036,G1,-.15)}return g}
 function makeSprout(){const g=new Geo();g.blob([0,.005,0],.14,.03,.14,hex('#8a6442'),hex('#6a4a30'),1,.2,2);g.tube([[0,0,0],[.008,.09,0],[0,.15,0]],.009,.006,4,G2);for(const s of[-1,1])g.petal([0,.14,0],norm([s,.55,.2]),[0,1,0],.1,.035,-.02,G1,hex('#a5d262'),true);return g}
 
-const SEEDS=[{k:'f0',id:0,n:'Daisy',i:'🌼'},{k:'f3',id:3,n:'Tulip',i:'🌷'},{k:'f4',id:4,n:'Poppy',i:'🌺'},{k:'f5',id:5,n:'Rose',i:'🌹'},{k:'f9',id:9,n:'Sunflower',i:'🌻'},{k:'f12',id:12,n:'Lavender',i:'🪻'},{k:'f16',id:16,n:'Iris',i:'💠'},{k:'f18',id:18,n:'Lily',i:'⚜️'},{k:'f19',id:19,n:'Moonflower',i:'🌙'},{k:'dr',n:'Desert rose',i:'🏵'},{k:'palm',n:'Date palm',i:'🌴',tree:1},{k:'mag',n:'White magnolia',i:'🤍',tree:1}];
+/* four that only go into the ground in their own season; once planted they stay */
+function makeSeasonal(q){const R=rng(70+q),g=new Geo();g.sway=p=>clamp(p[1]/.5,0,1)*.5;
+  if(q===0){const s=[[0,0,0],[.02,.26,0],[.1,.42,.02],[.24,.46,.03]];g.tube(s,.014,.007,5,G2);for(let i=0;i<4;i++)leaf(g,[0,.03,0],i*1.57+.3,.75,.24,.06,i%2?G1:G2,-.5);for(let i=0;i<6;i++){const t=i/5,x=.06+t*.17,y=.4+.05*Math.sin(t*2.4)-.02;g.tube([[x,y,.02],[x+.006,y-.05,.02]],.004,.004,4,G2);radial(g,[x+.006,y-.05,.02],[0,-1,0],6,.075,.045,.05,hex('#ff8fb4'),hex('#fff0f5'),true,i,.95)}}
+  else if(q===1){g.tube([[0,0,0],[.02,.22,.01],[0,.44,0]],.018,.011,5,G2);for(let i=0;i<9;i++)leaf(g,[0,.08+i*.035,0],i*2.4,.35,.2,.085,i%2?G1:G2,-.3);for(const[x,y,z,s,a]of[[0,.47,0,1,0],[.14,.33,.08,.72,1],[-.12,.28,.1,.66,2]]){const n=norm([x*2,.8,z*2+.4]),p=[x,y,z];radial(g,p,n,5,.17*s,.12*s,.05*s,hex('#e0305c'),hex('#ff9a6a'),true,a,.35);const e=add(p,mul(n,.13*s));g.tube([p,e],.009*s,.006*s,5,hex('#ffe2a0'));for(let i=0;i<6;i++)g.blob(add(e,[(R()-.5)*.035,(R()-.5)*.035,(R()-.5)*.035]),.008,.008,.008,hex('#ffc93d'),hex('#e8942a'),0)}}
+  else if(q===2){g.tube([[0,0,0],[.01,.2,.01],[0,.36,0]],.016,.011,5,G2);for(let i=0;i<8;i++)leaf(g,[0,.05+i*.03,0],i*2.4,.4,.15,.065,G2,-.3);for(const[x,y,z,s,a,b]of[[0,.4,0,1,'#d9582a','#ffb14a'],[.15,.3,.05,.75,'#a8323a','#f07a4a'],[-.13,.29,.07,.75,'#e08a1e','#ffdf7a']]){g.tube([[0,.16,0],[x,y,z]],.01,.008,4,G2);const n=norm([x*2,1,z*2+.25]);for(let k=0;k<4;k++)radial(g,add([x,y,z],mul(n,k*.016)),n,14-k*2,(.13-k*.024)*s,.034*s,(.01+k*.03)*s,hex(a),hex(b),true,k*.23,.1+k*.22)}}
+  else{for(let i=0;i<7;i++)leaf(g,[0,.02,0],i*.9,.35,.17,.07,mixc(G1,hex('#6f9a8c'),.5),-.3);for(const[x,y,z,a]of[[0,.3,0,0],[.12,.22,.07,1],[-.11,.2,.08,2],[.02,.17,.15,3]]){g.tube([[0,.02,0],[x*.6,y*.7,z*.6],[x,y,z]],.01,.008,4,hex('#8aa07a'));const n=norm([x*1.6,.75,z*1.6+.4]);radial(g,[x,y,z],n,5,.1,.085,.03,hex('#e6d3ea'),hex('#ffffff'),true,a,.25);radial(g,[x,y,z],n,8,.034,.014,.03,hex('#f2d160'),hex('#fff6c8'),true,a,.6);dome(g,add([x,y,z],mul(n,.004)),n,.016,.02,6,hex('#b9cf6a'))}}return g}
+const SEASONS=['spring','summer','autumn','winter'];
+const SEEDS=[{k:'f0',id:0,n:'Daisy',i:'🌼'},{k:'f3',id:3,n:'Tulip',i:'🌷'},{k:'f4',id:4,n:'Poppy',i:'🌺'},{k:'f5',id:5,n:'Rose',i:'🌹'},{k:'f9',id:9,n:'Sunflower',i:'🌻'},{k:'f12',id:12,n:'Lavender',i:'🪻'},{k:'f16',id:16,n:'Iris',i:'💠'},{k:'f18',id:18,n:'Lily',i:'⚜️'},{k:'f19',id:19,n:'Moonflower',i:'🌙'},{k:'dr',n:'Desert rose',i:'🏵'},{k:'palm',n:'Date palm',i:'🌴',tree:1},{k:'mag',n:'White magnolia',i:'🤍',tree:1},{k:'s0',n:'Fairy bells',i:'🎀',q:0},{k:'s1',n:'Hibiscus',i:'🌺',q:1},{k:'s2',n:'Ember daisy',i:'🍁',q:2},{k:'s3',n:'Snow rose',i:'❄️',q:3}];
 function makeGarden(A){
   const{P,store,herd,nav}=A,S=store.S,$=i=>document.getElementById(i),any=a=>a[Math.random()*a.length|0];
   /* ---------- plants ---------- */
   const herds={},CAP=170;let dirty=true,lastDraw=0,tool=null,listeners=[];
-  for(const s of SEEDS){const g=s.k==='mag'?makeMagnolia():s.k==='palm'?makePalm():s.k==='dr'?makeDesertRose():makeFlower(s.id,1).hi;herds[s.k]=herd(g,s.tree?24:s.k==='dr'?40:CAP);herds[s.k].o.n=0}
+  for(const s of SEEDS){const g=s.k==='mag'?makeMagnolia():s.k==='palm'?makePalm():s.k==='dr'?makeDesertRose():s.q>=0?makeSeasonal(s.q):makeFlower(s.id,1).hi;herds[s.k]=herd(g,s.tree?24:s.k==='dr'?40:CAP);herds[s.k].o.n=0}
   herds.sprout=herd(makeSprout(),CAP);herds.sprout.o.n=0;
   const TINT={f3:['#ff5d6c','#ff9cc0','#ffd23f','#b47ae8','#ff8a3c'],f5:['#e8405f','#ff8fb0','#ffd9b8','#c81f45'],f18:['#ffffff','#ff9d3c','#ffaecb']};
   /* a plant is [seed, x, z, turn, grown 0-1, water 0-1, tint] */
@@ -55,7 +62,7 @@ function makeGarden(A){
     for(const k in herds){herds[k].o.n=n[k];if(n[k])herds[k].push()}dirty=false}
   const spot=()=>({x:P.x+Math.sin(P.yaw)*2,z:P.z-Math.cos(P.yaw)*2});
   function free(x,z,tree){const r=Math.hypot(x,z);return r<62&&r>14.6&&pathDist(x,z)>(tree?.35:.12)&&!colliders.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]+.25)&&!S.plants.some(p=>Math.hypot(p[1]-x,p[2]-z)<(tree||p[0]==='mag'||p[0]==='palm'?.95:.42))}
-  function plant(k,x,z){const s=SEEDS.find(q=>q.k===k);if(!s||S.plants.length>=CAP||!free(x,z,s.tree))return false;S.plants.push([k,+x.toFixed(2),+z.toFixed(2),+(Math.random()*TAU).toFixed(2),0,.45,Math.random()*9|0]);dirty=true;A.dig();A.burst(x,.1,z,[.55,.4,.27],14,1);if(!S.first){S.first={k,t:Date.now()}}store.save();listeners.forEach(f=>f(k,x,z,S.plants.length-1));return true}
+  function plant(k,x,z){const s=SEEDS.find(q=>q.k===k);if(!s||s.q>=0&&s.q!==seasonNow()||S.plants.length>=CAP||!free(x,z,s.tree))return false;S.plants.push([k,+x.toFixed(2),+z.toFixed(2),+(Math.random()*TAU).toFixed(2),0,.45,Math.random()*9|0]);dirty=true;A.dig();A.burst(x,.1,z,[.55,.4,.27],14,1);if(!S.first){S.first={k,t:Date.now()}}store.save();listeners.forEach(f=>f(k,x,z,S.plants.length-1));return true}
   function water(x,z,r=2.5){let n=0;for(const p of S.plants)if(Math.hypot(p[1]-x,p[2]-z)<r){p[5]=1;n++}if(n){A.splash();dirty=true}return n}
   /* what grew while the player was away */
   if(S.lastSeen){const m=clamp((Date.now()-S.lastSeen)/1000,0,1e6);for(const p of S.plants)if(p[4]<1)p[4]=Math.min(1,p[4]+Math.min(m,240)/60*Math.min(p[5]+.15,1))}
@@ -72,8 +79,8 @@ function makeGarden(A){
 
   /* ---------- the seed tray ---------- */
   function setTool(k){tool=k;for(const b of $('seeds').children)b.classList.toggle('on',b.dataset.k===k)}
-  for(const s of SEEDS){const b=document.createElement('button');b.dataset.k=s.k;const i=document.createElement('span');i.textContent=s.i;b.append(i,s.n);b.onclick=()=>setTool(tool===s.k?null:s.k);$('seeds').appendChild(b)}
-  $('plant').onclick=()=>{const on=$('tray').hidden;$('tray').hidden=!on;$('plant').classList.toggle('on',on);if(!on)setTool(null);else if(!tool)setTool('f0')};
+  for(const s of SEEDS){const b=document.createElement('button');b.dataset.k=s.k;const i=document.createElement('span');i.textContent=s.i;b.append(i,s.n);b.onclick=()=>{if(s.q>=0&&s.q!==seasonNow()){A.toast(`${s.n} seeds only wake up in ${SEASONS[s.q]}. You can pick the season under ☀️.`,3600);return}setTool(tool===s.k?null:s.k)};$('seeds').appendChild(b)}
+  $('plant').onclick=()=>{const on=$('tray').hidden;for(const b of $('seeds').children){const s=SEEDS.find(q=>q.k===b.dataset.k);if(s.q>=0){const no=s.q!==seasonNow();b.style.opacity=no?.45:'';b.style.order=no?9:-1}}$('tray').hidden=!on;$('plant').classList.toggle('on',on);if(!on)setTool(null);else if(!tool)setTool('f0')};
   function closeTray(){if(!$('tray').hidden){$('tray').hidden=true;$('plant').classList.remove('on');setTool(null)}}
 
   /* ---------- the almanac: come back to any hour, weather, season or moon ---------- */
@@ -93,7 +100,7 @@ function makeGarden(A){
     let grew=false;for(const p of S.plants)if(p[4]<1&&p[5]>0){const a=p[4];p[4]=Math.min(1,p[4]+dt/(p[0]==='palm'||p[0]==='mag'?52:38)*(y===3?.7:1));p[5]=Math.max(0,p[5]-dt/70);if((a<.3)!==(p[4]<.3)||p[4]===1){dirty=true;if(p[4]===1){store.save();A.sparkle(p[1],p[0]==='palm'?2.6:.8,p[2],10,Math.hypot(p[1]-P.x,p[2]-P.z)>14)}}grew=true}
     if((grew&&time>lastDraw+.12)||dirty){lastDraw=time;redraw()}
     if(A.busy()){A.act('plant');A.act('water');return}
-    if(tool){const s=SEEDS.find(q=>q.k===tool),q=spot(),ok=free(q.x,q.z,s.tree)&&S.plants.length<CAP;A.ring(q.x,q.z,ok);A.act('plant',ok?`${s.i} Plant ${s.n.toLowerCase()}`:'Find an open patch of grass',ok?()=>plant(tool,q.x,q.z):()=>{},3)}else{A.ring();A.act('plant')}
+    if(tool&&SEEDS.find(q=>q.k===tool).q>=0&&SEEDS.find(q=>q.k===tool).q!==seasonNow())setTool('f0');if(tool){const s=SEEDS.find(q=>q.k===tool),q=spot(),ok=free(q.x,q.z,s.tree)&&S.plants.length<CAP;A.ring(q.x,q.z,ok);A.act('plant',ok?`${s.i} Plant ${s.n.toLowerCase()}`:'Find an open patch of grass',ok?()=>plant(tool,q.x,q.z):()=>{},3)}else{A.ring();A.act('plant')}
     const dry=!tool&&S.plants.some(p=>p[4]<1&&p[5]<.12&&Math.hypot(p[1]-P.x,p[2]-P.z)<2.5);A.act('water',dry?'💧 Water':null,()=>{for(const p of S.plants)if(Math.hypot(p[1]-P.x,p[2]-P.z)<2.6)A.drop([P.x,P.y-.35,P.z],[p[1],.2,p[2]]);water(P.x,P.z,2.6)},1)}
   function draw(one){for(const k in herds)if(herds[k].o.n)one(herds[k].o)}
   return{W,env,fall,update,draw,plant,water,free,flowers,weekday,seasonNow,full:()=>phaseIx()%6===3,onPlant:f=>listeners.push(f),closeTray,redraw(){dirty=true},get tool(){return tool},SEEDS,near:(x,z,r,f)=>S.plants.filter(p=>Math.hypot(p[1]-x,p[2]-z)<r&&(!f||f(p)))}

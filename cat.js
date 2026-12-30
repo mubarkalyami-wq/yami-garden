@@ -10,6 +10,10 @@ const it=RIG.item((g,b)=>{
   if(b===12){const y=c('#e2607a');g.ball([0,0,0],[.07,.07,.07],y,{nu:18,nv:14});g.ink=.2;for(let k=0;k<4;k++)g.sweep(Array.from({length:13},(_,i)=>{const a=i/12*TAU,p=[Math.sin(a)*.071,Math.cos(a)*.071,(k-1.5)*.014],q=k*.8;return[p[0]*Math.cos(q)-p[2]*Math.sin(q),p[1],p[0]*Math.sin(q)+p[2]*Math.cos(q)]}),.0045,{ref:p=>p,col:c('#f7a3b0'),n:24,sides:5});g.ink=1;return}
   g.ball([0,.02,0],[.035,.022,.08],c('#7fb2d4'),{nu:16,nv:10,low:c('#eef6fa')});g.sweep([[0,.02,-.07],[0,.022,-.1],[0,.024,-.13]],t=>.01+.03*t,{ref:[1,0,0],flat:.25,col:c('#5c93ba'),n:5,sides:8});g.ink=0;for(const s of[-1,1])g.ball([s*.022,.03,.05],[.006,.007,.006],K,{nu:8,nv:6});g.ink=1},14);
 it.low=true;it.on=true;
+/* a blanket for your knees, and a stick with a feather on a string */
+const rug=RIG.item(g=>{const a=c('#7fb6c9'),b=c('#fff3dc'),r=c('#e8738a');g.surf((u,v)=>{const x=(u-.5)*2,z=(v-.5)*2,e=Math.max(Math.abs(x),Math.abs(z));return[x*.4+.02*Math.sin(z*5),.29+.075*Math.cos((Math.abs(x)-.48)*4.4)-.27*Math.max(0,Math.abs(x)-.74)/.26-.06*Math.max(0,z*-1-.7)+.012*Math.sin(x*11+z*4)*e,-z*.42]},40,26,{col:(u,v)=>{const s=Math.min(u,v,1-u,1-v);return s<.05?r:(Math.floor(u*8)+Math.floor(v*8))%2?a:b}})}),
+wand=RIG.item((g,b)=>{if(b===0){g.sweep([[0,0,0],[0,0,.5],[0,0,1]],t=>.011-.005*t,{col:c('#b5794a'),n:4,sides:7});return}if(b===1){g.sweep([[0,0,0],[0,0,1]],.0028,{col:c('#fffaf0'),n:1,sides:4});return}for(let i=0;i<5;i++){const a=(i-2)*.42;g.leaf([[0,0,0],[Math.sin(a)*.07,-.05,.02*(i%2)],[Math.sin(a)*.1,-.17+Math.abs(a)*.05,0]],.032,c(['#ff7aa2','#ffd45e','#7ec4ff','#a5d66a','#c9a3f2'][i]),{ref:[0,0,1]})}g.ball([0,0,0],[.017,.017,.017],c('#f2c14a'),{nu:9,nv:7})},3);
+let toy=null;
 const C={x:BENCH[0],y:BENCH[1],z:BENCH[2],rot:ROT,pose:'nap',mode:'nap',t:0},J={pitch:0,sit:0,run:0,lean:0,hx:0,hy:0,roll:0,curl:1,down:0,paw:0};
 let time=0,path=null,re=0,hop=null,ph=0,open=false,blink=2,shutTill=0,bubT=0,yarn=null,fish=null,love=N.cat_love||0,petN=0,said=0,stepT=0,quiet=0;
 const name=()=>N.cat_name||'Mikan',dist=()=>Math.hypot(C.x-P.x,C.z-P.z),headAt=()=>C.pose==='nap'?[C.x+Math.sin(C.rot+.9)*.14,C.y+.14,C.z+Math.cos(C.rot+.9)*.14]:[C.x+Math.sin(C.rot)*.17,C.y+.33,C.z+Math.cos(C.rot)*.17];
@@ -51,6 +55,20 @@ function feed(){quiet=0;if(C.mode==='nap')wake();if(fish)return;off(()=>{const[x
 function play(){quiet=0;if(C.mode==='nap')wake();if(yarn)return;off(()=>{C.was=C.mode==='follow'?'follow':'sit';C.mode='play';toss(3);talk('!!!',1.6);A.meow(1.3)})}
 function toss(n){const[x,z]=spot(3.1,(n%2?-1:1)*.28);yarn={from:[P.x+Math.sin(P.yaw)*.4,P.y-.5,P.z-Math.cos(P.yaw)*.4],x,z,y:A.floorAt(x,z)+.07,t:0,n,roll:0};yarn.p=[...yarn.from]}
 function come(){quiet=0;if(C.mode==='follow'){goHome();talk('*yawn* …Good day. Good fish.',3);show(false);return}if(C.mode==='nap')wake();off(()=>{C.mode='follow'});talk('Mrow! 👣',2.4);A.meow(1.1);A.toast(`${name()} is coming with you. Tap her any time.`,4200);add_(1);show(false)}
+/* she settles in your lap for as long as you sit still */
+function lap(){quiet=0;if(C.mode==='nap')wake();show(false);C.was=C.mode==='follow'?'follow':'linger';off(()=>{const y=A.floorAt(P.x,P.z);A.stand();A.sitAt({x:P.x,z:P.z,y:y+1.02,yaw:P.yaw,pitch:-.72,id:'lap'});C.mode='lap';C.lap=0;C.y0=y;talk('Mrrp?',1.6);A.meow(1.1)})}
+const knees=()=>[A.sitting.x+Math.sin(A.sitting.yaw)*.5,C.y0+.36,A.sitting.z-Math.cos(A.sitting.yaw)*.5];
+function lapTick(dt){if(A.sitting?.id!=='lap'){rug.hide();const[x,z]=spot(1.3,.5);C.y=Math.max(C.y,.2);jump_(x,A.floorAt(x,z),z,()=>{C.mode=C.was;C.t=time+12});talk('Mrow. …I was comfortable.',2.6);return}
+  const k=knees(),r=Math.PI-A.sitting.yaw;rug.put(0,T3(A.sitting.x+Math.sin(A.sitting.yaw)*.46,C.y0,A.sitting.z-Math.cos(A.sitting.yaw)*.46),RY(r),SC(1.08));rug.floor=C.y0;
+  if(!C.lap){const[x,z]=[A.sitting.x+Math.sin(A.sitting.yaw)*1.15,A.sitting.z-Math.cos(A.sitting.yaw)*1.15];C.walkT=(C.walkT||0)+dt;if(walk(x,z,dt,2,.35)||C.walkT>5){C.walkT=0;C.lap=.01;jump_(...k,()=>{C.lap=time;add_(2)})}return}
+  C.x=k[0];C.y=k[1];C.z=k[2];const t=time-C.lap;if(t<2.6){C.pose='sit';C.rot+=dt*2.3;if(t>1&&!C.kn){C.kn=1;talk('*turns round twice*',1.6)}}else{C.pose='nap';if(C.kn){C.kn=0;C.rot=r+2.2;A.purr(4);talk('Prrrrrrr… 🧡',3);C.pr=time+5}if(time>C.pr){C.pr=time+4.6+Math.random()*2;A.purr(4.4);if(Math.random()<.45){talk(any(['Prrrr…','*sleepy paw stretch*','Zzz… fish… zzz','*tucks nose in*']),2.6);A.sparkle(C.x,C.y+.24,C.z,4,true)}}}}
+/* the feather goes where you look; she goes where the feather goes */
+function wave(){quiet=0;if(C.mode==='nap')wake();show(false);C.was=C.mode==='follow'?'follow':'linger';off(()=>{C.mode='wand';toy={t:0,p:null,v:[0,0,0],n:0,at:0};talk('!!!',1.4);A.meow(1.3);A.toast('Look around to swing the feather. She’ll pounce!',3600)})}
+function wandTick(dt){const y=toy;y.t+=dt;if(y.t>26||A.busy()||A.sitting||A.flying()||dist()>9){toy=null;wand.hide();A.act('toy');C.mode=C.was;C.t=time+12;if(y.n){talk(any(['Caught it. '+y.n+' times. Not that I counted.','The bird is finished. I am a hunter.','Again tomorrow. Same feather.']),3.6);add_(Math.min(3,1+(y.n/3|0)))}return}
+  A.act('toy','🪶 Put the feather away',()=>{y.t=99},4);const s=Math.sin(P.yaw),k=Math.cos(P.yaw),a=[P.x+s*.42+k*.26,P.y-.42,P.z-k*.42+s*.26],w=Math.sin(time*2.1)*.35,q=P.yaw+w*.4,tip=[P.x+Math.sin(q)*1.55,P.y-.38+.12*Math.sin(time*3.3),P.z-Math.cos(q)*1.55],fl=A.floorAt(tip[0],tip[2]),goal=[P.x+Math.sin(q)*2.05,fl+.3+.24*Math.max(0,Math.sin(time*1.7)),P.z-Math.cos(q)*2.05];if(!y.p)y.p=[...goal];if(!(y.held>time))for(let i=0;i<3;i++){y.v[i]+=((goal[i]-y.p[i])*46-y.v[i]*6.5)*dt;y.p[i]+=y.v[i]*dt}else y.v=[0,0,0];y.p[1]=Math.max(fl+.07,y.p[1]);
+  const aim=(u,v)=>{const d=sub(v,u),L=Math.hypot(...d)||.01;return[T3(...u),RY(Math.atan2(d[0],d[2])),RX(-Math.asin(clamp(d[1]/L,-1,1))),SC(1,1,L)]};wand.put(0,...aim(a,tip));wand.put(1,...aim(tip,y.p));wand.put(2,T3(...y.p),RY(-P.yaw),RZ(clamp(y.v[0]*.25,-1,1)));wand.floor=fl;
+  const d=Math.hypot(y.p[0]-C.x,y.p[2]-C.z);if(y.held>time){C.pose='bat';return}if(d>1.15){walk(y.p[0],y.p[2],dt,3.6,1.05);return}turn(Math.atan2(y.p[0]-C.x,y.p[2]-C.z),dt,12);C.pose='crouch';if(time>y.at){y.at=time+1.1+Math.random()*1.3;const u=Math.max(0,d-.24)/(d||1),x=C.x+(y.p[0]-C.x)*u,z=C.z+(y.p[2]-C.z)*u;if(nav.free(x,z))jump_(x,A.floorAt(x,z),z,()=>{if(!toy)return;if(Math.hypot(toy.p[0]-C.x,toy.p[2]-C.z)<.6){toy.n++;toy.held=time+1.1;toy.p[1]=Math.min(toy.p[1],A.floorAt(C.x,C.z)+.16);A.rustle?.();A.sparkle(toy.p[0],toy.p[1]+.1,toy.p[2],5,true)}else talk(any(['Hah!','…Missed on purpose.','Mrr!']),1.2)})}}
+$('klap').onclick=lap;$('kwand').onclick=wave;
 function goHome(){yarn=fish=null;path=null;C.mode='home'}
 $('kpet').onclick=pet;$('kfish').onclick=feed;$('kplay').onclick=play;$('kcome').onclick=come;$('kbye').onclick=bye;
 $('kren').onclick=()=>{const f=$('kform');f.hidden=!f.hidden;$('kin').value=name()};
@@ -60,6 +78,7 @@ store.onSync(()=>{love=Math.max(love,N.cat_love||0);paint()});
 function mode(dt){
   if(hop){hop.t+=dt/hop.d;const k=Math.min(1,hop.t);C.x=lerp(hop.a[0],hop.b[0],k);C.z=lerp(hop.a[2],hop.b[2],k);C.y=lerp(hop.a[1],hop.b[1],k)+Math.sin(k*Math.PI)*hop.h;C.pose='hop';if(k>=1){C.y=hop.b[1];const f=hop.then;hop=null;C.pose='sit';f?.()}return}
   const toYou=A.photo.on&&Math.hypot(C.x-P.x,C.z-P.z)>6?C.rot:Math.atan2(P.x-C.x,P.z-C.z),d=dist(),m=C.mode;
+  if(m==='lap'){lapTick(dt);return}if(m==='wand'){wandTick(dt);return}
   if(m==='nap'){C.pose='nap';C.rot=ROT;return}
   if(m==='sit'||m==='linger'){C.pose='sit';turn(toYou,dt,4);if(m==='linger'&&time>C.t||m==='sit'&&!open)goHome();return}
   if(m==='home'){const[x,z]=yard();if(onBench()){C.mode='nap';return}if(d>45){C.x=BENCH[0];C.y=BENCH[1];C.z=BENCH[2];C.mode='nap';return}if(walk(x,z,dt,1.7,.3))jump_(...BENCH,()=>C.mode='nap');return}
@@ -91,13 +110,13 @@ function limbs(dt){
   if(fish)it.put(13,T3(fish.x,fish.y+.01,fish.z),RY(.9),SC(Math.max(.25,1-fish.t/4.4)));else it.hide(13);
   it.floor=C.pose==='hop'?(hop?Math.min(hop.a[1],hop.b[1]):C.y):C.y;it.on=dist()<70}
 
-function update(dt,now){time=now;if(A.place){if(open)show(false);A.act('cat');return}
+function update(dt,now){time=now;if(A.place){if(toy){toy=null;wand.hide();A.act('toy');C.mode=C.was}if(C.mode==='lap'){rug.hide();C.mode=C.was;C.pose='sit';C.y=A.floorAt(C.x,C.z)}if(open)show(false);A.act('cat');return}
   mode(dt);limbs(dt);
   if(open){quiet+=dt;if(dist()>5.5||F.chatting||A.photo.on||A.cine||quiet>45)bye();else if(!(A.speed()>.4)&&C.mode!=='follow'){const h=headAt(),a=Math.atan2(h[0]-P.x,P.z-h[2]),d=Math.hypot(h[0]-P.x,h[2]-P.z);const e=1-Math.exp(-dt*5);P.yaw+=Math.atan2(Math.sin(a-P.yaw),Math.cos(a-P.yaw))*e;P.pitch+=(clamp(Math.atan2(h[1]-.16-P.y,d)-.13,-1.05,.2)-P.pitch)*e;
       if(d>1.75&&C.mode==='sit'){const q=Math.min(d-1.7,dt*1.6),x=P.x+Math.sin(a)*q,z=P.z-Math.cos(a)*q;if(nav.free(x,z)){P.x=x;P.z=z}}}}
-  const ok=!open&&!A.busy()&&!A.flying()&&!A.missions.cur&&C.mode!=='home'&&dist()<4.2&&(C.mode!=='follow'||A.speed()<.4);A.act('cat',ok?`🐱 Say hello to ${name()}`:null,hello,1)}
+  const ok=!open&&!A.busy()&&!A.flying()&&!A.missions.cur&&C.mode!=='home'&&dist()<4.2&&(C.mode!=='follow'||A.speed()<.4);if(C.mode==='lap'&&C.lap>.1)A.act('cat','🤚 Stroke her',()=>{A.purr(3);C.pr=time+4;talk(any(['Prrrrrr… 🧡','*melts*','Mmmrrrp.']),2.4);A.sparkle(C.x,C.y+.24,C.z,6,true);C.st=(C.st||0)+1;if(C.st%3===1)add_(1)},6);else A.act('cat',ok&&C.mode!=='wand'&&C.mode!=='lap'?`🐱 Say hello to ${name()}`:null,hello,1)}
 function label(VP,W,H){const on=bubT>time&&!A.place&&!F.chatting&&dist()<14;let ok=false;if(on){const h=headAt(),x=h[0],y=h[1]+.24,z=h[2],w=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(w>.2){const X=(VP[0]*x+VP[4]*y+VP[8]*z+VP[12])/w,Y=(VP[1]*x+VP[5]*y+VP[9]*z+VP[13])/w;if(Math.abs(X)<1&&Math.abs(Y)<1){ok=true;tag.style.transform=`translate(${clamp((X*.5+.5)*W,84,W-84)}px,${(.5-Y*.5)*H}px) translate(-50%,-100%)`}}}if(tag.hidden===ok)tag.hidden=!ok}
-function tap(e,d){if(A.place)return false;const v=sub([C.x,C.y+.18,C.z],e),t=dot(v,d);if(t<.2||t>16||Math.hypot(...sub(v,mul(d,t)))>.32+t*.014)return false;if(dist()>4.5&&C.mode==='nap'){const[x,z]=yard();A.goTo?.(x+Math.sin(ROT)*.5,z+Math.cos(ROT)*.5);return true}if(open)pet();else hello();return true}
+function tap(e,d){if(A.place||C.mode==='wand'||C.mode==='lap')return false;const v=sub([C.x,C.y+.18,C.z],e),t=dot(v,d);if(t<.2||t>16||Math.hypot(...sub(v,mul(d,t)))>.32+t*.014)return false;if(dist()>4.5&&C.mode==='nap'){const[x,z]=yard();A.goTo?.(x+Math.sin(ROT)*.5,z+Math.cos(ROT)*.5);return true}if(open)pet();else hello();return true}
 paint();limbs(1);
-return{it,C,limbs,nap(x,y,z,r){for(let i=0;i<14;i++)it.hide(i);const R=mm(T3(x,y,z),RY(r),SC(1.12)),H=mm(R,T3(.15,.11,.12),RY(.75),RZ(-.22),RX(.18));it.put(11,R);it.put(1,H);it.put(10,H);it.floor=y;return it},update,label,tap,hello,pet,feed,play,come,things:()=>it.on&&!A.place?[it]:[],get pos(){return C.pose==='nap'?[C.x+.2,C.y+.16,C.z+.05]:[C.x,C.y+.25,C.z]},C,get open(){return open},get name(){return name()}};
+return{it,C,limbs,nap(x,y,z,r){for(let i=0;i<14;i++)it.hide(i);const R=mm(T3(x,y,z),RY(r),SC(1.12)),H=mm(R,T3(.15,.11,.12),RY(.75),RZ(-.22),RX(.18));it.put(11,R);it.put(1,H);it.put(10,H);it.floor=y;return it},update,label,tap,hello,pet,feed,play,come,lap,wave,get toy(){return toy},things:()=>A.place?[]:[it,rug,wand].filter(q=>q.on),get pos(){return C.pose==='nap'?[C.x+.2,C.y+.16,C.z+.05]:[C.x,C.y+.25,C.z]},C,get open(){return open},get name(){return name()}};
 }
