@@ -6,6 +6,7 @@
 const MAT={paint:1,stone:2,wood:3,brick:4,metal:5,plank:8},CLAY=['#c2694a','#c97a58','#a4543a','#b96a52'].map(hex);
 function materials(g){for(let i=0;i<g.c.length;i+=9){const r=g.c[i],a=g.c[i+1],b=g.c[i+2],hi=Math.max(r,a,b),lo=Math.min(r,a,b),s=hi?(hi-lo)/hi:0,h=hi===lo?0:hi===r?((a-b)/(hi-lo)+6)%6*60:hi===a?60*((b-r)/(hi-lo)+2):60*((r-a)/(hi-lo)+4);let m=MAT.paint;
     if(CLAY.some(c=>Math.abs(c[0]-r)+Math.abs(c[1]-a)+Math.abs(c[2]-b)<.03))m=MAT.brick;else if(h>65&&h<170&&s>.22)m=0;else if(s<.17&&hi<.84&&hi>.5)m=MAT.stone;else if(h>36&&h<52&&s>.42&&hi>.68)m=MAT.metal;else if(h>12&&h<36&&s>.3&&s<.72&&hi<.75)m=MAT.wood;
+    const own=Math.round(g.m[i+1]*10);if(own&&own<10){if(own===9||g.m[i+2]>.3)m=0;else m=own;g.m[i+1]=g.m[i+4]=g.m[i+7]=m/10;if(own!==3)continue}
     if(g.m[i+2]>.3)m=0;
     /* the grain runs along the longer side of a board */
     if(m===MAT.wood){const p=k=>[g.p[i+k*3],g.p[i+k*3+1],g.p[i+k*3+2]],q=[p(0),p(1),p(2)];for(let k=0;k<3;k++){const u=sub(q[(k+1)%3],q[k]),v=sub(q[(k+2)%3],q[k]),lu=Math.hypot(...u),lv=Math.hypot(...v);if(Math.abs(dot(u,v))<.03*lu*lv){const w=lu>lv?u:v,up=Math.abs(g.n[i+1])>.7;if(up?Math.abs(w[0])>Math.abs(w[2]):Math.hypot(w[0],w[2])>Math.abs(w[1]))m=MAT.plank;break}}}

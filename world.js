@@ -87,8 +87,7 @@ function lantern(g,x,z){g.cyl(x,0,z,.28,.22,.14,8,STONE2);g.cyl(x,.14,z,.11,.09,
   g.cyl(x,1.33,z,.44,.06,.3,8,STONE2);g.blob([x,1.68,z],.08,.09,.08,STONE,STONE2,1);lamps.push([x,1.15,z]);solid(x,z,.35)}
 function lampPost(g,x,z){const k=hex('#3f5a4c');g.cyl(x,0,z,.14,.11,.3,8,k);g.cyl(x,.3,z,.055,.045,2.3,8,k);g.cyl(x,2.56,z,.17,.19,.06,6,k);
   g.glow=1;g.cyl(x,2.62,z,.13,.19,.32,6,hex('#ffeec0'));g.glow=0;g.cyl(x,2.94,z,.27,.03,.2,6,k);lamps.push([x,2.78,z]);solid(x,z,.2)}
-function bench(g,x,z,rot){const b=new Geo();for(let i=0;i<3;i++)b.box(0,.45,-.18+i*.18,1.6,.06,.15,WOOD);for(let i=0;i<2;i++)b.box(0,.74+i*.2,-.3,1.6,.14,.05,WOOD);
-  for(const s of[-.72,.72]){b.box(s,.22,0,.08,.45,.48,WOOD2);b.box(s,.7,-.3,.08,.6,.08,WOOD2);b.box(s,.6,0,.08,.06,.5,WOOD2)}g.place(b,x,0,z,rot);solid(x,z,.75)}
+function bench(g,x,z,rot){g.place(plant('bench'),x,0,z,rot);solid(x,z,.75)}
 function mushrooms(g,R,x,z){for(let i=0;i<5;i++){const px=x+(R()-.5)*.8,pz=z+(R()-.5)*.8,h=.1+R()*.16,r=h*.75;g.cyl(px,0,pz,r*.32,r*.26,h,6,CREAM);g.blob([px,h,pz],r,r*.55,r,hex('#e4503c'),hex('#b8332a'),1);
   for(let k=0;k<5;k++){const a=k*1.4+i;g.blob([px+Math.cos(a)*r*.55,h+r*.45,pz+Math.sin(a)*r*.55],r*.13,r*.09,r*.13,WHITE,WHITE,0)}}}
 function rock(g,R,x,y,z,r){g.blob([x,y,z],r,r*.62,r*.85,hex('#b8b6ac'),hex('#6f7268'),1,.22,R()*99);if(R()<.5)g.blob([x,y+r*.42,z],r*.6,r*.24,r*.55,hex('#8cb556'),hex('#5c8a40'),1,.2,3)}
@@ -106,11 +105,7 @@ function buildStatics(){
     const p=new Geo();p.box(0,.42,0,.13,.84,.05,CREAM);p.cyl(0,.84,0,.092,.001,.13,4,CREAM,false);g.place(p,x,0,z,Math.PI/2-a);
     if(i%2===0){const b=a+TAU/n;for(const y of[.3,.66]){const p2=[Math.cos(a+TAU/n*2)*F,y,Math.sin(a+TAU/n*2)*F];if(!(z>0&&Math.abs(p2[0])<3))g.tube([[x,y,z],p2],.028,.028,3,CREAM)}}}
   /* bridge */
-  for(let z=-14.4;z<14.5;z+=.42){const y=bridgeY(z),p=new Geo();p.box(0,0,0,3.5,.1,.37,mixc(WOOD,WOOD2,R()*.5));g.place(p,0,y-.03,z)}
-  for(const s of[-1.7,1.7]){const rail=[],low=[];for(let z=-14.6;z<=14.7;z+=1.0428){rail.push([s,bridgeY(z)+1,z]);low.push([s,bridgeY(z)-.14,z])}
-    g.tube(rail,.08,.08,6,hex('#c4553f'));g.tube(low,.13,.13,6,hex('#a8432f'));
-    for(let i=0;i<=28;i++){const z=-14.6+i*1.0428,y=bridgeY(z);g.box(s,y+.48,z,.13,1.05,.13,hex('#c4553f'));if(i%7===0){g.blob([s,y+1.14,z],.13,.15,.13,hex('#e8c66a'),hex('#b88f38'),1)}}}
-  for(const z of[-7,7])for(const s of[-1.4,1.4])g.cyl(s,-1.3,z,.2,.18,1.3+bridgeY(z),8,WOOD2);
+  g.place(plant('bridge'),0,0,0,0);
   /* pond edge: rocks and frogs */
   for(let i=0;i<120;i++){const a=i/120*TAU+R()*.03,r=13.25+R()*.5,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<2.4)continue;rock(g,R,x,Math.hypot(x-7.5,z-11.2)<2.1?-3:.02,z,.22+R()*R()*.7)}/* none through the dock */
   for(const[x,z]of[[12.7,4.4],[-11,7.6],[6,-12.3],[-13,-3]])frog(g,x,.36,z,Math.atan2(-x,-z));
