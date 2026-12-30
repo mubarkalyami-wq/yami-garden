@@ -82,7 +82,7 @@ function makeRigs(gl,texUnits){
     let root=mm(T3(f.x,f.y,f.z),RY(f.rot),...(sw?[sw]:[]),T3(0,J.yo,0),RY(J.spin),SC(f.size||1));
     const body=mm(root,about([0,r.hip[1],0],RY(J.tw),RX(J.lean),RZ(J.roll))),head=mm(body,about(r.neck,RY(J.hy),RX(J.hp),RZ(J.hr))),B=f.B,set=(i,m)=>B.set(m,i*16);
     set(0,body);set(1,head);const el={};
-    for(const s of[1,-1]){const c=s>0?'L':'R',i=s>0?2:4,u=mm(body,about([s*r.sh[0],r.sh[1],0],RX(-J[c+'f']),RZ(s*(J[c+'o']+(r.splay||0)*Math.max(0,Math.cos(J[c+'f']))**2*Math.max(0,1-J[c+'b']*.8))),RY(s*J[c+'t']))),w=mm(u,about([s*r.sh[0],r.el,0],RX(-J[c+'b'])));set(i,u);set(i+1,w);el[c]=w;
+    for(const s of[1,-1]){const c=s>0?'L':'R',i=s>0?2:4,u=mm(body,about([s*r.sh[0],r.sh[1],0],RX(-J[c+'f']),RZ(s*(J[c+'o']+(r.splay||0)*Math.max(0,Math.cos(J[c+'f']))**2*Math.max(0,1-J[c+'b']*.8))),RY(s*J[c+'t']))),k=(r.fore||0)*Math.max(0,1-J[c+'b'])*Math.max(0,1-J[c+'o']*1.8)*Math.max(0,Math.cos(J[c+'f']))**2,w=mm(u,about([s*r.sh[0],r.el,0],k?mm(RZ(-s*k),RX(-J[c+'b'])):RX(-J[c+'b'])));set(i,u);set(i+1,w);el[c]=w;
       const l=s>0?'l':'r',n=s>0?6:8,th=mm(root,about([s*r.hip[0],r.hip[1],0],RX(-J[l+'f']),RZ(s*J[l+'o']))),sh=mm(th,about([s*r.hip[0],r.kn,0],RX(J[l+'b'])));set(n,th);set(n+1,sh)}
     f.handR=xf(el.R,[-r.sh[0],r.wr-.05,0]);f.handL=xf(el.L,[r.sh[0],r.wr-.05,0]);
     f.props.forEach((p,i)=>{let m;if(!p.show||f.hold==='camera'&&p.parent==='body'&&J.cam<.12)m=SC(0);else if(p.parent==='head')m=mm(head,T3(...p.at));else if(p.parent==='body'){let q=p.at,ry=0;

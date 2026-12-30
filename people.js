@@ -117,7 +117,7 @@ function sheetFace(x,f,e){const ink='#241816',skin=css(f.skin),beard='#33241f',l
   /* beard and moustache in one piece, a little ragged along the cheek */
   const cheek=s=>[[1.06,-.17],[.845,-.17],[.85,.02],[.86,.18],[.81,.34],[.72,.455],[.61,.5],[.52,.485],[.44,.42],[.34,.365],[.2,.33],[.06,.335],[0,.355]].map(p=>[p[0]*s,p[1]]);
   const R=rng(9),edge=(pts,rag)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(rag&&i>1&&i<9)for(let k=1;k<9;k++){const t=k/9,d=(k%2?-1:.4)*.0085*(.5+R());x.lineTo(lerp(a[0],b[0],t)-Math.sign(a[0]||b[0])*(k%2?.006:0),lerp(a[1],b[1],t)+d)}x.lineTo(b[0],b[1])}};
-  x.fillStyle=beard;x.beginPath();const L=cheek(-1),Q=cheek(1).reverse();x.moveTo(...L[0]);edge(L,true);edge(Q,false);x.lineTo(1.06,1.1);x.lineTo(-1.06,1.1);x.closePath();x.fill();
+  const soft=x.createLinearGradient(0,-.165,0,.04);soft.addColorStop(0,beard+'00');soft.addColorStop(1,beard);x.fillStyle=soft;x.beginPath();const L=cheek(-1),Q=cheek(1).reverse();x.moveTo(...L[0]);edge(L,true);edge(Q,false);x.lineTo(1.06,1.1);x.lineTo(-1.06,1.1);x.closePath();x.fill();
   /* clear skin round the mouth, with the small tuft under the lip */
   const drop=grin?.05:0;x.fillStyle=skin;x.beginPath();x.moveTo(-.37,.5);x.quadraticCurveTo(-.2,.452,0,.468);x.quadraticCurveTo(.2,.452,.37,.5);x.quadraticCurveTo(.405,.57,.36,.63+drop);x.quadraticCurveTo(.3,.7+drop,.17,.705+drop);x.lineTo(.115,.665+drop);x.quadraticCurveTo(0,.635+drop,-.115,.665+drop);x.lineTo(-.17,.705+drop);x.quadraticCurveTo(-.3,.7+drop,-.36,.63+drop);x.quadraticCurveTo(-.405,.57,-.37,.5);x.fill();
   /* mouth */
