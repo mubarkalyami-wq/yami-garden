@@ -341,7 +341,8 @@ select,textarea{font:400 16px var(--body);color:var(--ink);background:#fff;borde
 .trayb .row button.big{font-size:18px;padding:10px 28px}
 #gbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));z-index:64;display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--rose);border-radius:999px;padding:4px 5px 4px 14px;font-weight:600;font-size:14px;white-space:nowrap}#gbar[hidden]{display:none}#gbar button{padding:3px 11px;min-height:38px;font-size:13px;box-shadow:none}
 #gtap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom));z-index:64;min-width:210px;min-height:84px;border-radius:30px;font-size:22px;touch-action:none}#gtap.now{background:var(--rose);color:#fff;border-color:#a83a55;scale:1.08}
-#games .go{background:var(--leaf);border-color:#2f6238;color:#fff}.strip button.pic{padding:3px;width:62px;height:56px}.pic img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}#homebody{display:flex;flex-direction:column;gap:8px}#homet .go{background:var(--leaf);border-color:#2f6238;color:#fff}
+#games .go{background:var(--leaf);border-color:#2f6238;color:#fff}#vbar{position:fixed;left:12px;top:calc(62px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:10px;background:var(--paper);border:2px solid var(--edge);border-radius:99px;padding:4px 5px 4px 15px;font-size:14px;white-space:nowrap;box-shadow:0 4px 14px rgba(30,50,30,.25)}#vbar[hidden],#hud[hidden]~#vbar,#start:not([hidden])~#vbar,.visiting #gift{display:none}#hud.away~#vbar{top:calc(66px + env(safe-area-inset-top))}#vbar button{min-height:40px;padding:4px 14px;background:var(--leaf);color:#fff;border-color:#2f6238}.visiting #plant,.visiting #count,.visiting #mcount{display:none}.gline{display:flex;align-items:center;gap:6px}.gline input{flex:1;min-width:0}.gline span{font-weight:700}#gate h3{margin:16px 0 6px;font-size:16px}#gate form label{display:block;margin-bottom:4px}.hintp{font-size:13px;opacity:.85;margin:6px 0}#gate .row{display:flex;flex-wrap:wrap;gap:6px}#gate .go{background:var(--leaf);border-color:#2f6238;color:#fff}#gsay{background:#fff1c4;border-radius:12px;padding:8px 12px;margin-top:10px}#gatex{margin-top:12px}
+.strip button.pic{padding:3px;width:62px;height:56px}.pic img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}#homebody{display:flex;flex-direction:column;gap:8px}#homet .go{background:var(--leaf);border-color:#2f6238;color:#fff}
 .catch{border:1.5px solid #cfcaa8;border-radius:16px;padding:7px;background:#f4eeda;text-align:center;line-height:1.25;display:grid;align-content:start;gap:3px;position:relative}.catch.got{background:#fffdf4}.catch b{font-size:13.5px}.catch>span{font-size:12px;color:#5c6b52}.catch small{position:absolute;right:10px;top:10px;font-weight:700;font-size:12px;background:var(--paper);border-radius:99px;padding:1px 7px}.fpic{height:104px;border-radius:11px;background:#e6dfc4;display:grid;place-items:center;overflow:hidden}.fpic img{height:104px}.fpic span{font:700 34px var(--display);color:#b9b08a}#fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0 12px}#gbook{width:100%;margin:4px 0 10px}
 .xrow .best{display:block;color:#8a5a10;margin-top:3px;font-weight:600}#gfish{font-size:14px;margin:10px 0 14px;line-height:1.7}
 body[data-play] #toast{top:calc(12px + env(safe-area-inset-top))}body[data-play=fish] #gbar{top:calc(12px + env(safe-area-inset-top))}body[data-play=fish] #toast{top:calc(72px + env(safe-area-inset-top))}
@@ -357,6 +358,23 @@ body[data-play] #toast{top:calc(12px + env(safe-area-inset-top))}body[data-play=
   <div id="bmore" hidden><b>Start from something</b><div class="strip" id="bready"></div><b>Your three boards</b><div class="row"><span id="bslots" style="display:contents"></span><button id="bclear">🧹 Clear this board</button></div></div></div>
 <div id="tea" class="trayb" hidden><p id="tn" role="status"></p><div class="row" id="twho"></div><div class="strip" id="tdrinks"></div><div class="strip" id="cakes" hidden></div><div class="row"><button id="tcake">🧁 Cake</button><button id="train">🌧 Rain</button><button id="tnext">👋 Others</button></div></div>
 <div id="dress" class="trayb" hidden><p id="dt" role="status"></p><div class="strip" id="dwho"></div><div class="strip" id="dcols"></div><div class="strip" id="dhats"></div><div class="row"><button id="drand">🎲 Everyone, surprise me</button><button id="dreset">Own clothes</button><button id="ddone" class="go">Done</button></div></div>
+<div id="vbar" hidden><span id="vwho"></span><button type="button" id="vhome">Go home</button></div>
+<div id="gate" class="sheet" hidden>
+  <h2>Visit a friend</h2>
+  <div id="gnames">
+  <form id="gform"><label for="guser">Their username</label><div class="gline"><span>@</span><input id="guser" maxlength="17" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="moonfox"><button class="go">Visit</button></div></form>
+  <div class="strip" id="gseen"></div>
+  <h3 id="gmine">Your username</h3>
+  <form id="gclaim"><div class="gline"><span>@</span><input id="gme" maxlength="17" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your new username" placeholder="pick_a_name"><button class="go">Open my gate</button></div><p class="hintp">A made-up name is best. Anyone who knows it can look at your garden.</p></form>
+  <div id="gopen" hidden><p id="gis"></p><div class="row"><button type="button" id="gshare" class="go">Send my username</button><button type="button" id="gsend">Update now</button><button type="button" id="gclose">Close my gate</button></div></div>
+  </div>
+  <h3>Or send a link</h3>
+  <p class="hintp">Your garden travels inside the link, just as it is today.</p>
+  <div class="row"><button type="button" id="glink">🔗 Send my garden</button></div>
+  <p id="gsay" role="status" hidden></p>
+  <p class="hintp">Friends see your flowers, outfits, brick builds and house. They never see your photos, letters, special days or messages.</p>
+  <button type="button" id="gatex">Close</button>
+</div>
 <div id="homet" class="trayb" hidden><p id="homen" role="status"></p><div id="homebody"></div></div>
 <div id="more" class="sheet" hidden><h2>What shall we do?</h2><div id="mgrid"></div><button id="closemore">Back to the garden</button></div>
 <div id="days" class="sheet" hidden><h2>Special days</h2><div id="xlist"></div><h3>Your friends’ birthdays</h3><div id="xfr"></div><h3>Add a day</h3><div class="form"><input id="xn" maxlength="24" placeholder="Who is it for?" aria-label="Who is it for?" autocomplete="off" dir="auto"><div class="two"><select id="xd" aria-label="Day"></select><select id="xm" aria-label="Month"></select></div><select id="xk" aria-label="What kind of day"><option value="birthday">🎂 Birthday</option><option value="other">💛 Another special day</option></select><textarea id="xmsg" rows="2" maxlength="220" placeholder="A message they’ll see on the day" aria-label="Message" dir="auto"></textarea><button id="xadd">Save this day</button></div>
@@ -395,6 +413,7 @@ body[data-play] #toast{top:calc(12px + env(safe-area-inset-top))}body[data-play=
 <script src="life.js"></script>
 <script src="seasons.js"></script>
 <script src="house.js"></script>
+<script src="visit.js"></script>
 <script src="plants.js"></script>
 <script src="folk.js"></script>
 <script src="things.js"></script>

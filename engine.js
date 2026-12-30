@@ -113,6 +113,8 @@ vec3 shade(vec3 base,vec3 n,vec3 w,vec4 sh,float glow){
   l+=smoothstep(.72,.95,base.r)*smoothstep(.45,.75,base.b)*vec3(.16,.1,.12)*(1.-uNight);
   vec3 c=base*l;
   if(uNight>.01){float a=0.;for(int i=0;i<10;i++){float q=clamp(1.-distance(w,uLamp[i])/9.,0.,1.);a+=q*q;}a=1.-exp(-a*1.25);c+=base*vec3(1.,.7,.36)*a*uNight*1.25;}
+  /* a little lamp inside: things under a roof stay warm by day */
+  c=max(c,base*vec3(1.,.95,.88)*.86*smoothstep(.12,.2,glow)*smoothstep(.4,.32,glow)*(1.-uNight*.45));
   /* lit things are brighter than white, so they bloom */
   if(glow>.95)c=mix(c,vec3(1.6,1.08,.46),uNight);else c=mix(c,base*(1.25+.5*glow),glow*uNight);
   float f=1.-exp(-pow(distance(w,uCam)*uFogD,2.));

@@ -1,0 +1,39 @@
+rules_version = '2';
+// Moonpetal's post office. A garden can be read by anyone who knows its username, but nobody can list them.
+// Each visitor may keep one name; only the one who claimed it can change it or take it down.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function okName(n) { return n is string && n.matches('^[a-z0-9_]{3,16}$'); }
+    function okGarden() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['owner', 'face', 'body']) && d.keys().hasAll(['owner', 'face', 'body'])
+        && d.owner == me()
+        && d.face is string && d.face.size() <= 8
+        && d.body is string && d.body.size() <= 90000 && d.body.matches('^[01][A-Za-z0-9_-]+$');
+    }
+    // true once this visitor no longer holds that garden
+    function gone(db, n) {
+      return !existsAfter(/databases/$(db)/documents/gardens/$(n)) || getAfter(/databases/$(db)/documents/gardens/$(n)).data.owner != me();
+    }
+    match /gardens/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null && okName(name) && okGarden()
+        && getAfter(/databases/$(db)/documents/owners/$(me())).data.name == name;
+      allow update: if request.auth != null && resource.data.owner == me() && okGarden();
+      allow delete: if request.auth != null && resource.data.owner == me();
+    }
+    match /owners/{uid} {
+      allow get: if request.auth != null && me() == uid;
+      allow list: if false;
+      // a name goes on record only together with its garden, and the old garden must go when the name changes
+      allow create: if request.auth != null && me() == uid && request.resource.data.keys().hasOnly(['name']) && okName(request.resource.data.name)
+        && getAfter(/databases/$(db)/documents/gardens/$(request.resource.data.name)).data.owner == uid;
+      allow update: if request.auth != null && me() == uid && request.resource.data.keys().hasOnly(['name']) && okName(request.resource.data.name)
+        && getAfter(/databases/$(db)/documents/gardens/$(request.resource.data.name)).data.owner == uid
+        && (request.resource.data.name == resource.data.name || gone(db, resource.data.name));
+      allow delete: if request.auth != null && me() == uid && gone(db, resource.data.name);
+    }
+  }
+}

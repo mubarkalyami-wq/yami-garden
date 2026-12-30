@@ -3,16 +3,25 @@
    The first garden keeps the plain key names, so anything saved before there were people is still theirs. */
 const SAVE=(()=>{
   const LS=(()=>{try{return localStorage}catch(e){return null}})(),PEOPLE_='yamis-garden-people',MAX=8,FACES=['🌼','🦊','🐱','🐰','🦋','🌙','🍓','🐻','🌵','🐢','👑','🌊'];
-  const G='yamis-garden-v1',PH='yamis-garden-photos',C_='yamis-garden-corners',KEYS=[G,C_,'flower-stroll-names','flower-stroll-yami','flower-stroll-found','flower-stroll-missions'];
+  const G='yamis-garden-v1',PH='yamis-garden-photos',C_='yamis-garden-corners',KEYS=[G,C_,'flower-stroll-names','flower-stroll-yami','flower-stroll-found','flower-stroll-missions','moonpetal-gate'];
   const $=i=>document.getElementById(i),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8),raw=k=>{try{return LS.getItem(k)}catch(e){return null}},obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),json=(s,d=null)=>{try{return JSON.parse(s)??d}catch(e){return d}},line=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,n):'';
   function people(){const p=json(raw(PEOPLE_)),L=(Array.isArray(p?.list)?p.list:[]).filter(q=>obj(q)&&/^(main|p[a-z0-9]+)$/.test(q.id)).slice(0,MAX).map(q=>({id:q.id,uid:line(q.uid,24)||uid(),name:line(q.name,16),face:FACES.includes(q.face)?q.face:FACES[0],kept:+q.kept||0}));if(!L.length)L.push({id:'main',uid:uid(),name:'',face:FACES[0],kept:0});return{now:L.some(q=>q.id===p?.now)?p.now:L[0].id,list:L}}
   const store_=p=>LS.setItem(PEOPLE_,JSON.stringify(p)),first=people(),me=first.now;try{store_(first)}catch(e){}
   const key=(k,id=me)=>id==='main'?k:id+':'+k;let locked=false;const hooks=[];
+  /* ---------- somebody else's garden, on a visit ----------
+     It is held for this tab only. While it is open nothing of it is written down, and nothing here is changed: only your own photos are kept as always. */
+  const VK='moonpetal-visit',SS=(()=>{try{return sessionStorage}catch(e){return null}})(),num=Number.isFinite;
+  function clean(o){if(!obj(o))return null;const PLANT=/^(f(0|3|4|5|9|12|16|18|19)|dr|palm|mag|s[0-3])$/,WHO=/^(cam|ruby|rosie|sunny|peaches|giggles|teddy|pip|boy|cat)$/,HAT=/^(bow|crown|straw|party|top|petal|beanie|shades)$/,int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b?v:null,arr=v=>Array.isArray(v)?v:[],dress={};
+    if(obj(o.d))for(const[k,v]of Object.entries(o.d))if(WHO.test(k)&&Array.isArray(v))dress[k]=k==='cat'?{b:int(v[0],0,20)}:{c:int(v[0],0,11),h:typeof v[1]==='string'&&HAT.test(v[1])?v[1]:null};
+    return{hour:num(o.h)?Math.min(1,Math.max(0,o.h)):null,data:{[G]:{t:1,day:int(o.y,0,1e6)||0,season:int(o.s,0,3),weather:['clear','cloud','rain','mist','snow'].includes(o.w)?o.w:'clear',lastSeen:0,plants:arr(o.p).filter(p=>Array.isArray(p)&&typeof p[0]==='string'&&PLANT.test(p[0])&&p.slice(1,5).length===4&&p.slice(1,5).every(num)&&Math.hypot(p[1],p[2])<62).slice(0,170).map(p=>[p[0],p[1],p[2],p[3],Math.min(1,Math.max(0,p[4])),1,0])},
+      [C_]:{dress,builds:[0,1,2].map(i=>arr(arr(o.b)[i])),slot:int(o.n,0,2)||0,house:obj(o.r)?{i:arr(o.r.i),w:[],p:o.r.p,f:o.r.f}:null,bseen:1,homed:1,theme:'none',me:''}}}}
+  const visiting=(()=>{const v=json((()=>{try{return SS.getItem(VK)}catch(e){return null}})()),c=v&&clean(v.g);return c?{...c,name:line(v.n,16)||'a friend',user:/^[a-z0-9_]{3,16}$/.test(v.u)?v.u:'',face:FACES.includes(v.f)?v.f:FACES[0]}:null})();
+  const visit=(v)=>{flush();try{SS.setItem(VK,JSON.stringify(v))}catch(e){return false}locked=true;location.reload();return true},leave=()=>{try{SS.removeItem(VK)}catch(e){}locked=true;location.reload()};
   /* ---------- photos live in the browser's bigger drawer ---------- */
   let dbp=null;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('yami-garden',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>no(r.error)}));
   const tx=async(mode,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('photos',mode),r=f(t.objectStore('photos'));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)})};
   const photosOf=async id=>{let a=null;try{a=await tx('readonly',s=>s.get(id))||[]}catch(e){}const old=json(raw(key(PH,id)),[]);return(a||[]).concat((Array.isArray(old)?old:[]).filter(p=>!(a||[]).some(q=>q.id===p.id)))};
-  const api={me:first.list.find(q=>q.id===me),id:me,hooks,get:k=>raw(key(k)),set(k,v){if(!locked)LS.setItem(key(k),v)},del(k){if(!locked)LS.removeItem(key(k))},
+  const api={me:first.list.find(q=>q.id===me),id:visiting?'visit':me,hooks,visiting,visit,leave,clean,FACES,get:k=>visiting&&k!==PH?(visiting.data[k]?JSON.stringify(visiting.data[k]):null):raw(key(k)),set(k,v){if(!locked&&(!visiting||k===PH))LS.setItem(key(k),v)},del(k){if(!locked&&(!visiting||k===PH))LS.removeItem(key(k))},own:{get:k=>raw(key(k)),set(k,v){if(!locked)LS.setItem(key(k),v)}},
     everyone:()=>people().list.map(q=>({id:q.id,name:q.name,face:q.face,me:q.id===me,x:json(raw(key(C_,q.id)),{})})),async loadPhotos(){try{return await tx('readonly',s=>s.get(me))||[]}catch(e){return null}},async savePhotos(a){if(locked)return true;try{await tx('readwrite',s=>s.put(a,me));return true}catch(e){return false}},open:show};
   const flush=()=>{for(const f of hooks)try{f()}catch(e){}};
 
@@ -34,6 +43,7 @@ const SAVE=(()=>{
       for(const k of['season','moon','week'])c[k]=num(s[k])?s[k]:null;c.weather=['clear','cloud','rain','mist','snow'].includes(s.weather)?s.weather:null;c.first=obj(s.first)?s.first:null;c.plants=(Array.isArray(s.plants)?s.plants:[]).filter(p=>Array.isArray(p)&&typeof p[0]==='string'&&p.slice(1,7).length===6&&p.slice(1,7).every(num)).slice(0,200);out[G]=c}
     if(obj(d[C_]))out[C_]=d[C_];const n=d['flower-stroll-names'];if(obj(n))out['flower-stroll-names']=Object.fromEntries(Object.entries(n).filter(q=>typeof q[1]==='string').map(([k,v])=>[k,line(v,24)]));if(d['flower-stroll-yami'])out['flower-stroll-yami']=1;
     if(Array.isArray(d['flower-stroll-found']))out['flower-stroll-found']=d['flower-stroll-found'].filter(q=>Number.isInteger(q)&&q>=0&&q<20);if(Array.isArray(d['flower-stroll-missions']))out['flower-stroll-missions']=d['flower-stroll-missions'].filter(q=>typeof q==='string');
+    const g_=d['moonpetal-gate'];if(obj(g_))out['moonpetal-gate']={user:/^[a-z0-9_]{3,16}$/.test(g_.user)?g_.user:'',key:typeof g_.key==='string'&&/^[\w.\-]{10,1200}$/.test(g_.key)?g_.key:'',seen:(Array.isArray(g_.seen)?g_.seen:[]).filter(q=>typeof q==='string'&&/^[a-z0-9_]{3,16}$/.test(q)).slice(0,12)};
     const photos=(Array.isArray(o.photos)?o.photos:[]).filter(p=>obj(p)&&typeof p.id==='string'&&typeof p.url==='string'&&p.url.length<1.5e6&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(p.url)).slice(0,120).map(p=>({id:p.id.slice(0,40),t:num(p.t)?p.t:0,kind:p.kind==='mem'?'mem':'shot',cap:line(p.cap,160),sub:line(p.sub,300),url:p.url}));
     return{uid:line(o.uid,24)||uid(),name:line(o.name,16),face:FACES.includes(o.face)?o.face:FACES[0],at:num(o.at)?o.at:0,data:out,photos,info:peek(k=>out[k]===undefined?null:JSON.stringify(out[k]),photos.length)}}
   /* the old garden is kept in hand until every part of the new one is safely written */

@@ -173,7 +173,7 @@ def bridge_():
 def loaf(c,L,r,seed):
     P=[ball(V(c[0],c[1],c[2]),V(L,r,r*.9),16,10)];v,n,f=melt(P,.012,1);return v,f
 def bakery_():
-    g=Set();R=random.Random(12);PKK=hx('#f8adc0');MINT=hx('#aadcc4');CRU=hx('#e3ac5c');CRD=hx('#b0722c')
+    g=Set();R=random.Random(12);PKK=hx('#f8adc0');MINT=hx('#aadcc4');CRU=hx('#f7c877');CRD=hx('#d08a3c')
     for i in range(7):
         for j in range(5):
             if R.random()<.97:g.put(out(bev((-1.26+i*.42+(j%2)*.0,.035,-.92+j*.46),(.40,.07+R.random()*.02,.44),.03,1)),mix(STONE,STONE2,R.random()*.5))
@@ -203,14 +203,14 @@ def bakery_():
         g.put((v,ff),stripe(k),0,.2);g.put((v-V(0,0,.008),[(x,z,y)for x,y,z in ff]),mix(stripe(k),hx('#a86a6a'),.25),0,.2)
     g.put(out(tube([V(-1.6,2.25,1.30),V(0,2.245,1.31),V(1.6,2.25,1.30)],.026,12,8)),wood(W2,0,50))
     # the back wall, shelves and what is on them
-    for i in range(9):g.put(out(bev((-1.2+i*.30,1.52,-1.02),(.29,2.94,.06),.014,1)),wood(hx('#f3dcbd'),1,80+i,.08))
-    g.put(out(bev((0,.52,-.975),(2.66,.90,.03),.012,1)),wood(hx('#ecbcc0'),0,95,.05))
+    for i in range(9):g.put(out(bev((-1.2+i*.30,1.52,-1.02),(.29,2.94,.06),.014,1)),mix(hx('#fff4e2'),hx('#ffe6cc'),(i%3)*.4),.28,.55,.5,1)
+    g.put(out(bev((0,.52,-.975),(2.66,.90,.03),.012,1)),hx('#ffc9d2'),.2,.55,.5,1)
     for y in(1.12,1.60,2.06):
         w=1.72 if y<2 else 2.4;x0=-.35 if y<2 else 0;g.put(out(bev((x0,y,-.84),(w,.045,.30),.014,2)),wood(W2,0,int(y*10)))
         for s in(-1,1):g.put(out(tube([V(x0+s*w*.42,y-.16,-.98),V(x0+s*w*.42,y-.13,-.86),V(x0+s*w*.42,y-.02,-.74)],.016,8,6)),wood(W2,1,int(y*10)+s))
     def bread(x,y,k):
         if k==0:
-            m=loaf((x,y+.085,-.84),.115,.072,x);g.put(out(m),lambda p:mix(CRD,CRU,sm(y+.03,y+.13,p[1])),0,.1)
+            m=loaf((x,y+.085,-.84),.115,.072,x);g.put(out(m),lambda p:mix(CRD,CRU,sm(y+.03,y+.13,p[1])),.2,.1)
             for q in(-.05,0,.05):g.put(out(tube([V(x+q-.018,y+.150,-.80),V(x+q,y+.160,-.84),V(x+q+.018,y+.150,-.88)],.007,6,6)),hx('#fbe3b4'),0,.1)
         elif k==1:
             P=[[V(x+math.cos(a)*r,y+h,-.84+math.sin(a)*r)for a in(j/16*TAU for j in range(16))]for h,r in((.02,.05),(.03,.062),(.15,.062),(.17,.045),(.185,.045))];c=R.choice([hx('#ee8fa0'),hx('#a6c474'),hx('#ffe7b0'),hx('#c58bd0')]);g.put(out(grid(P)),lambda p:mix(c,WHITE,.35*sm(y+.02,y+.15,p[1])),0,.1);g.put(out(ball(V(x,y+.195,-.84),V(.055,.026,.055),14,8)),CREAM,0,.1)

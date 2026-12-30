@@ -134,7 +134,7 @@ function makeMissions(A){
     tick(m,dt){m.t+=dt;if(m.t>2&&time>(m.next||0)){m.next=time+.75+Math.random()*.8;A.firework()}if(m.t>3&&!m.sky){m.sky=1;release(42,0,-49)}if(m.t>20&&m.sky<2){m.sky=2;release(42,0,-49)}quest(m,m.photo?'Dance till the last lantern!':'Dance with everyone at the giant cherry tree');m.mark=Math.hypot(P.x,P.z+49)>16?[0,4,-49]:null;
       action('📸 Festival photo',!m.photo&&m.t>6&&!F.chatting?()=>{m.photo=m.t;action();A.photo.group(true)}:null);if(m.t>48||(m.photo&&m.t>m.photo+9&&$('polaroid').hidden))finish(m)},end(){action()}}
   ];
-  const get=id=>LIST.find(m=>m.id===id),of=f=>LIST.find(m=>m.by===f),ready=()=>LIST.slice(0,8).every(m=>done.has(m.id));
+  const get=id=>LIST.find(m=>m.id===id),of=f=>SAVE.visiting?null:LIST.find(m=>m.by===f),ready=()=>LIST.slice(0,8).every(m=>done.has(m.id));
   function roseAt(i,k){if(k<=.01){T.rose.hide(i);return}const[x,z]=ROSES[i];T.rose.put(i,T3(x,0,z),RY(i*1.3),RZ(Math.sin(time*1.1+i)*.03),SC(1.35*k));T.rose.on=true}
   const lit=[];function light(i,v){const[x,z]=POLES[i],q=[x-Math.sign(x)*.42,2.08,z];(v?T.off:T.lit).hide(i);(v?T.lit:T.off).put(i,T3(...q));if(v&&!lit[i]){lit[i]=[q[0],1.88,q[2]];lamps.push(lit[i])}if(!v&&lit[i]){lamps.splice(lamps.indexOf(lit[i]),1);lit[i]=null}}
   function release(n,x,z){for(let i=0;i<n;i++)sky.push({x:x+(Math.random()-.5)*26,z:z+(Math.random()-.5)*26,y:-1-Math.random()*9,p:Math.random()*9,v:.75+Math.random()*.6});while(sky.length>42)sky.shift()}
