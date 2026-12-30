@@ -31,7 +31,7 @@ const POSE={
   sit(j,t,f){const b=f.kid?.0:0;j.yo=(f.seat??.48)-f.rig.hip[1]+.055;j.lf=j.rf=1.5;const sw=f.kid?.35*Math.sin(t*3):.04*Math.sin(t);j.lb=1.45+sw;j.rb=1.45-sw;j.lo=j.ro=.1;j.Lf=j.Rf=.55;j.Lb=j.Rb=.75;j.Lo=j.Ro=.12;j.Lt=j.Rt=-.2;j.hy=.4*Math.sin(t*.4);j.hr=.06*Math.sin(t*.7);j.lean=-.03},
   ground(j,t,f){j.yo=-f.rig.hip[1]+(f.kid?.075:.12)+(f.seatY||0);j.lf=j.rf=1.5;j.lo=j.ro=f.kid?.38:.24;j.lb=f.kid?.12:1.75;j.rb=f.kid?.12:.14;j.lf=f.kid?1.5:2.25;j.Lf=.4;j.Rf=.45;j.Lb=j.Rb=.8;j.Lo=j.Ro=.16;j.Lt=j.Rt=-.3;j.hy=.35*Math.sin(t*.45);j.hr=.08*Math.sin(t*.8);j.roll=.03*Math.sin(t*.9)},
   smell(j,t,f){const a=.5+.5*Math.sin(t*1.1);j.lean=(f?.kid?.3:.46)+.1*a;j.hp=(f?.kid?.05:.2)+.08*a;j.lf=.42;j.rf=.3;j.lb=.62;j.rb=.75;j.yo=-.075;j.Rf=1.05;j.Rb=.5;j.Lf=.75;j.Lb=.8;j.Lo=j.Ro=.1},
-  pick(j,t){const a=.5+.5*Math.sin(t*2.4);j.lf=1.45;j.rf=1.15;j.lb=2.15;j.rb=2.2;j.yo=-.42;j.lean=.3;j.hp=.18;j.Rf=.85+.3*a;j.Rb=.35;j.Lf=.7;j.Lb=1.2;j.Lo=j.Ro=.12},
+  pick(j,t,f){const a=.5+.5*Math.sin(t*2.4);j.lf=1.45;j.rf=1.15;j.lb=2.15;j.rb=2.2;j.yo=f.kid?-.21:-.42;j.lean=.3;j.hp=.18;j.Rf=.85+.3*a;j.Rb=.35;j.Lf=.7;j.Lb=1.2;j.Lo=j.Ro=.12},
   gaze(j,t){POSE.idle(j,t);j.lean=.13;j.Lf=j.Rf=.72;j.Lb=j.Rb=.75;j.Lt=j.Rt=-.35;j.hp=-.06+.05*Math.sin(t*.6);j.hy=.25*Math.sin(t*.35)},
   arms(j,t){POSE.idle(j,t);const a=.5+.5*Math.sin(t*1.1);j.Lo=j.Ro=1.35+.2*a;j.Lb=j.Rb=.2;j.Lt=j.Rt=.5;j.lean=-.09;j.hp=-.22-.06*a},
   peace(j,t){POSE.idle(j,t);j.Rf=.62;j.Ro=.55;j.Rt=.5;j.Rb=2.15+.05*Math.sin(t*4);j.Lf=.62;j.Lo=.55;j.Lt=.5;j.Lb=2.15;j.hr=.13*Math.sin(t*1.5);j.roll=.05;j.lb=.25;j.lf=.12},
@@ -66,9 +66,9 @@ function makeRigs(gl,texUnits){
   upload(texUnits[1],PEOPLE.paintCloth());
   const prog=program(gl,VS_FIG,FS_FIG),rigs={};let tris=0;
   const sleeves=(g,sk)=>{for(let i=0;i<g.p.length/3;i++){const b=Math.floor(g.m[i*4]);if(b>1&&b<6&&g.t[i*3+2]===0&&Math.hypot(g.c[i*3]-sk[0],g.c[i*3+1]-sk[1],g.c[i*3+2]-sk[2])>.05)g.t[i*3+2]=-1}};
-  for(const[id,fn]of Object.entries(PEOPLE.list)){const d=fn(),g=d.g;sleeves(g,d.head.skin);const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  for(const[id,fn]of Object.entries(PEOPLE.list)){const d=fn(),g=d.g;if(d.clay)sleeves(g,d.head.skin);const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     [[g.p,3],[g.n,3],[g.c,3],[g.m,4],[g.t,3]].forEach(([a,n],i)=>{buffer(gl,new Float32Array(a));gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)});gl.bindVertexArray(null);tris+=g.p.length/9;
-    Fig.q=.55;const g2=fn().g;sleeves(g2,d.head.skin);const vao2=gl.createVertexArray();Fig.q=1;gl.bindVertexArray(vao2);[[g2.p,3],[g2.n,3],[g2.c,3],[g2.m,4],[g2.t,3]].forEach(([a,n],i)=>{buffer(gl,new Float32Array(a));gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)});gl.bindVertexArray(null);
+    Fig.q=.55;const g2=fn().g;if(d.clay)sleeves(g2,d.head.skin);const vao2=gl.createVertexArray();Fig.q=1;gl.bindVertexArray(vao2);[[g2.p,3],[g2.n,3],[g2.c,3],[g2.m,4],[g2.t,3]].forEach(([a,n],i)=>{buffer(gl,new Float32Array(a));gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)});gl.bindVertexArray(null);
     rigs[id]={vao,vao2,count2:g2.p.length/3,count:g.p.length/3,rig:d.rig,head:d.head,props:d.props.map(p=>({...p})),hold:d.hold,kid:!!d.rig.kid,J:J0(),B:new Float32Array(BONES*16),phase:0}}
   /* pose the joints: f has x,y,z,rot,pose,phase,rig... */
   function pose(f,t,dt){
@@ -82,7 +82,7 @@ function makeRigs(gl,texUnits){
     let root=mm(T3(f.x,f.y,f.z),RY(f.rot),...(sw?[sw]:[]),T3(0,J.yo,0),RY(J.spin),SC(f.size||1));
     const body=mm(root,about([0,r.hip[1],0],RY(J.tw),RX(J.lean),RZ(J.roll))),head=mm(body,about(r.neck,RY(J.hy),RX(J.hp),RZ(J.hr))),B=f.B,set=(i,m)=>B.set(m,i*16);
     set(0,body);set(1,head);const el={};
-    for(const s of[1,-1]){const c=s>0?'L':'R',i=s>0?2:4,u=mm(body,about([s*r.sh[0],r.sh[1],0],RX(-J[c+'f']),RZ(s*J[c+'o']),RY(s*J[c+'t']))),w=mm(u,about([s*r.sh[0],r.el,0],RX(-J[c+'b'])));set(i,u);set(i+1,w);el[c]=w;
+    for(const s of[1,-1]){const c=s>0?'L':'R',i=s>0?2:4,u=mm(body,about([s*r.sh[0],r.sh[1],0],RX(-J[c+'f']),RZ(s*(J[c+'o']+(r.splay||0)*Math.max(0,Math.cos(J[c+'f']))**2*Math.max(0,1-J[c+'b']*.8))),RY(s*J[c+'t']))),w=mm(u,about([s*r.sh[0],r.el,0],RX(-J[c+'b'])));set(i,u);set(i+1,w);el[c]=w;
       const l=s>0?'l':'r',n=s>0?6:8,th=mm(root,about([s*r.hip[0],r.hip[1],0],RX(-J[l+'f']),RZ(s*J[l+'o']))),sh=mm(th,about([s*r.hip[0],r.kn,0],RX(J[l+'b'])));set(n,th);set(n+1,sh)}
     f.handR=xf(el.R,[-r.sh[0],r.wr-.05,0]);f.handL=xf(el.L,[r.sh[0],r.wr-.05,0]);
     f.props.forEach((p,i)=>{let m;if(!p.show||f.hold==='camera'&&p.parent==='body'&&J.cam<.12)m=SC(0);else if(p.parent==='head')m=mm(head,T3(...p.at));else if(p.parent==='body'){let q=p.at,ry=0;

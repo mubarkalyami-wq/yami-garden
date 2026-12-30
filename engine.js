@@ -362,7 +362,7 @@ layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNor;layout(location=
 uniform mat4 uVP,uShadowVP,uB[14];uniform float uTime,uMode,uFloor,uInk;uniform vec3 uCam,uSunDir;out float vR;
 out vec3 vCol,vN,vW,vUV;out float vGlow;out vec4 vSh;
 void main(){
-  int i=int(aMat.x);float k=fract(aMat.x);mat4 B=uB[i];if(k>.001)B=B*(1.-k)+uB[i+1]*k;
+  int q=int(aMat.x),j=q/16,i=q-j*16;float k=fract(aMat.x);mat4 B=uB[i];if(k>.001)B=B*(1.-k)+uB[j>0?j:i+1]*k;
   vec3 p=aPos;float ph=uTime*2.1+p.y*5.;p.x+=sin(ph)*aMat.y*.03;p.z+=cos(ph*.7)*aMat.y*.022;
   vec3 w=(B*vec4(p,1.)).xyz,n=normalize(mat3(B)*aNor);
   if(uMode>.5&&uMode<1.5)w+=n*(aMat.w-.35*(1.-smoothstep(0.,.25,aMat.w)))*uInk*clamp(distance(w,uCam)*.00135,.0014,.009);
@@ -381,7 +381,7 @@ void main(){
   vec4 f=texture(uFace,vec2(vUV.x+uExpr/6.,vUV.y)),q=texture(uCloth,vUV.xy);
   vec3 base=vCol;if(vUV.z>1.5)base=q.rgb;else base=mix(base,f.rgb,f.a*smoothstep(.55,.95,vUV.z));
   /* dyed clothes: the new colour keeps the painted folds */
-  if(uDye.a>.5){float w=vUV.z>1.5?max(step(fract(vUV.y*5.),.5),uDyeLow):vUV.z<-.5?1.:0.;w*=vUV.z>1.5?smoothstep(.03,.07,distance(base,uSkin)):1.;float l=dot(base,vec3(.3,.45,.25));base=mix(base,uDye.rgb*mix(.5,1.12,smoothstep(0.,.95,l)),w*.94);}
+  if(uDye.a>.5){float w=vUV.z>1.5?max(step(fract(vUV.y*5.),.5),uDyeLow):vUV.z<-1.5?uDyeLow:vUV.z<-.5?1.:0.;w*=vUV.z>1.5?smoothstep(.03,.07,distance(base,uSkin)):1.;float l=dot(base,vec3(.3,.45,.25));base=mix(base,uDye.rgb*mix(.5,1.12,smoothstep(0.,.95,l)),w*.94);}
   vec3 scene=(uSunCol+uSkyAmb)*.93+.05;
   float fog=1.-exp(-pow(distance(vW,uCam)*uFogD*uFogK,2.));
   if(uMode>.5&&uMode<1.5){vec3 c=mix(base*.2,vec3(.13,.085,.075),.6)*mix(vec3(1.),scene,.75);o=vec4(mix(c,uFogCol,fog),uGhost);return;}

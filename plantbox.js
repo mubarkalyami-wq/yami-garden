@@ -1,5 +1,5 @@
 'use strict';
-/* Unpacks the plants that art/plants.py made in Blender, then starts the garden. */
+/* Unpacks what art/plants.py and art/folk.py made in Blender, then starts the garden. */
 /* a small reader for deflate, so older phones that cannot unzip by themselves still work */
 function inflate(src,size){const out=new Uint8Array(size);let o=0,p=2,bit=0,n=0;
   const bits=k=>{while(n<k){bit|=src[p++]<<n;n+=8}const v=bit&((1<<k)-1);bit>>>=k;n-=k;return v};
@@ -26,7 +26,17 @@ function unpackPlants(z){let size=0;for(const[,v,t]of PLANT_LIST)size+=t*6+v*24;
   for(const[name,nv,nt,S]of PLANT_LIST){const w=words(nt*3),ix=new Uint16Array(nt*3);let top=0;for(let i=0;i<w.length;i++){const k=top-w[i];ix[i]=k;if(k>=top)top=k+1}
     const part=s=>{const a=new Float32Array(nv*3);for(let c=0;c<3;c++){const q=words(nv);let v=0;for(let i=0;i<nv;i++)a[i*3+c]=(v+=q[i])*(s[c]??s)}return a};
     PLANTS.set(name,new Plant([part(S/2047),part(1/31),part(1/63),part([2/63,1,1/20])],ix))}}
+const wordsOf=d=>{let o=0;return n=>{const a=new Int32Array(n);for(let i=0;i<n;i++){const w=d[o+i]|d[o+n+i]<<8;a[i]=w&1?-(w+1>>1):w>>1}o+=n*2;return a}};
+/* the friends: every corner written out as place, light, colour, [joints, sway, glow, ink] and paint */
+const FOLK=new Map();
+function unpackFolk(z){let size=0;for(const[,v,t]of FOLK_LIST)size+=t*6+v*32;const words=wordsOf(inflate(z,size));
+  for(const[name,nv,nt,info]of FOLK_LIST){const w=words(nt*3),ix=new Uint16Array(nt*3);let top=0;for(let i=0;i<w.length;i++){const k=top-w[i];ix[i]=k;if(k>=top)top=k+1}
+    const q=Array.from({length:16},()=>{const a=words(nv);for(let i=1;i<nv;i++)a[i]+=a[i-1];return a}),g={p:[],n:[],c:[],m:[],t:[],info};
+    const put=(a,f)=>{const o=new Float32Array(ix.length*f.length);ix.forEach((i,j)=>f.forEach((k,e)=>{o[j*f.length+e]=k(i)}));return o},s=1.6/8191;
+    g.p=put(0,[0,1,2].map(k=>i=>q[k][i]*s));g.n=put(0,[3,4,5].map(k=>i=>q[k][i]/100));g.c=put(0,[6,7,8].map(k=>i=>q[k][i]/127));
+    g.m=put(0,[i=>{const w=q[11][i],a=q[9][i],b=q[10][i];return w>62?b:w<1?a:a+16*b+w/63},()=>0,()=>0,i=>q[12][i]/15]);g.t=put(0,[i=>q[13][i]/2047,i=>q[14][i]/2047,i=>q[15][i]]);FOLK.set(name,g)}}
 (async()=>{const go=document.getElementById('enter');
-  for(let i=0;;i++)try{const r=await fetch(PLANT_FILE);if(!r.ok)throw 0;unpackPlants(new Uint8Array(await r.arrayBuffer()));break}
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return new Uint8Array(await r.arrayBuffer())};
+  for(let i=0;;i++)try{const[a,b]=await Promise.all([get(PLANT_FILE),get(FOLK_FILE)]);unpackPlants(a);unpackFolk(b);break}
     catch{if(i>2){go.textContent='The flowers didn’t load. Please refresh the page.';return}await new Promise(f=>setTimeout(f,700*(i+1)))}
   const s=document.createElement('script');s.src='main.js';document.body.append(s)})();
